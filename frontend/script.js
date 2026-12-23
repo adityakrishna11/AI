@@ -12,6 +12,7 @@ let recorder;
 let busy = false;
 let selectedImage = null;
 let selectedImageMime = "image/jpeg";
+let cameraStream = null;
 const languageSelect = $("language-select");
 const countrySelect = $("country-select");
 let clockTimer;
@@ -22,6 +23,128 @@ if (languageSelect) {
         localStorage.setItem("absolute-ai-language", languageSelect.value);
     };
 }
+
+const accountKey = "absolute-ai-accounts";
+const sessionKey = "absolute-ai-session";
+
+function getAccounts() {
+    try {
+        return JSON.parse(localStorage.getItem(accountKey) || "[]");
+    } catch {
+        return [];
+    }
+}
+
+function bytesToHex(bytes) {
+    return [...bytes].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function hashPassword(password, salt) {
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+        "raw",
+        encoder.encode(password),
+        "PBKDF2",
+        false,
+        ["deriveBits"]
+    );
+    const bits = await crypto.subtle.deriveBits(
+        {
+            name: "PBKDF2",
+            hash: "SHA-256",
+            salt: encoder.encode(salt),
+            iterations: 150000,
+        },
+        key,
+        256
+    );
+    return bytesToHex(new Uint8Array(bits));
+}
+
+function showAuthMode(mode) {
+    const login = mode === "login";
+    $("login-form").hidden = !login;
+    $("register-form").hidden = login;
+    $("login-tab").classList.toggle("active", login);
+    $("register-tab").classList.toggle("active", !login);
+    $("login-tab").setAttribute("aria-selected", String(login));
+    $("register-tab").setAttribute("aria-selected", String(!login));
+}
+
+$("login-tab").onclick = () => showAuthMode("login");
+$("register-tab").onclick = () => showAuthMode("register");
+
+$("register-form").onsubmit = async (event) => {
+    event.preventDefault();
+    const name = $("register-name").value.trim();
+    const username = $("register-username").value.trim().toLowerCase();
+    const password = $("register-password").value;
+    const error = $("register-error");
+    error.textContent = "";
+    if (!name || !username || password.length < 6) {
+        error.textContent = "Enter your name, username, and a 6-character password.";
+        return;
+    }
+    const accounts = getAccounts();
+    if (accounts.some(account => account.username === username)) {
+        error.textContent = "That username already exists.";
+        return;
+    }
+    const salt = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const passwordHash = await hashPassword(password, salt);
+    accounts.push({ name, username, salt, passwordHash });
+    localStorage.setItem(accountKey, JSON.stringify(accounts));
+    localStorage.setItem(sessionKey, JSON.stringify({ name, username }));
+    openAppForUser(name);
+};
+
+$("login-form").onsubmit = async (event) => {
+    event.preventDefault();
+    const username = $("login-username").value.trim().toLowerCase();
+    const password = $("login-password").value;
+    const error = $("auth-error");
+    error.textContent = "";
+    const account = getAccounts().find(item => item.username === username);
+    if (!account) {
+        error.textContent = "Account not found.";
+        return;
+    }
+    const passwordHash = await hashPassword(password, account.salt);
+    if (passwordHash !== account.passwordHash) {
+        error.textContent = "Incorrect password.";
+        return;
+    }
+    localStorage.setItem(sessionKey, JSON.stringify({
+        name: account.name,
+        username: account.username,
+    }));
+    openAppForUser(account.name);
+};
+
+function openAppForUser(name) {
+    $("auth-screen").hidden = true;
+    $("account-btn").textContent = name;
+    $("account-btn").title = `${name} — Sign out`;
+}
+
+function restoreSession() {
+    try {
+        const session = JSON.parse(localStorage.getItem(sessionKey) || "null");
+        if (session?.name) openAppForUser(session.name);
+    } catch {}
+}
+
+$("account-btn").onclick = () => {
+    if (!localStorage.getItem(sessionKey)) return;
+    const confirmed = window.confirm("Sign out of ABSOLUTE AI?");
+    if (!confirmed) return;
+    localStorage.removeItem(sessionKey);
+    $("auth-screen").hidden = false;
+    $("account-btn").textContent = "Guest";
+    showAuthMode("login");
+};
+
+restoreSession();
 
 const themeToggle = $("theme-toggle");
 const savedTheme = localStorage.getItem("absolute-ai-dark-theme");
@@ -375,7 +498,62 @@ if (briefButton) {
         sendTextMessage("Give me today's biggest news and today’s stock-market highlights in 3 short bullets.");
     };
 }
-$("image-btn").onclick = () => $("image-input").click();
+$("image-btn").onclick = () => {
+    $("upload-sheet").hidden = false;
+};
+$("upload-sheet-close").onclick = () => {
+    $("upload-sheet").hidden = true;
+};
+$("gallery-option").onclick = () => {
+    $("upload-sheet").hidden = true;
+    $("image-input").click();
+};
+$("camera-option").onclick = async () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+        aiText.innerText = "Camera access is not supported on this device.";
+        return;
+    }
+    try {
+        $("upload-sheet").hidden = true;
+        $("camera-modal").hidden = false;
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false,
+        });
+        $("camera-video").srcObject = cameraStream;
+        await $("camera-video").play();
+    } catch (error) {
+        $("camera-modal").hidden = true;
+        aiText.innerText = `Camera permission error: ${error.message}`;
+    }
+};
+
+function stopCamera() {
+    cameraStream?.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+    $("camera-video").srcObject = null;
+}
+
+$("camera-close").onclick = () => {
+    stopCamera();
+    $("camera-modal").hidden = true;
+};
+$("camera-capture").onclick = () => {
+    const video = $("camera-video");
+    const canvas = $("camera-canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const context = canvas.getContext("2d");
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    selectedImage = canvas.toDataURL("image/jpeg", 0.82);
+    selectedImageMime = "image/jpeg";
+    $("selected-image").src = selectedImage;
+    $("image-preview").hidden = false;
+    addChatBubble("user", "Photo uploaded");
+    stopCamera();
+    $("camera-modal").hidden = true;
+    describeSelectedImage();
+};
 $("image-input").onchange = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;

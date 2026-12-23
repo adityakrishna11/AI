@@ -1725,3 +1725,264 @@ body::before {
 .traditional-christmas .msg-label {
     color: #e8c66f;
 }
+
+.auth-screen,
+.upload-sheet,
+.camera-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(3, 10, 18, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.auth-screen[hidden],
+.upload-sheet[hidden],
+.camera-modal[hidden] {
+    display: none;
+}
+
+.auth-card,
+.upload-sheet-card,
+.camera-card {
+    border: 1px solid rgba(220, 236, 244, 0.16);
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.025)),
+        rgba(9, 28, 43, 0.92);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.52);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+.auth-card {
+    width: min(390px, calc(100vw - 32px));
+    padding: 1.25rem;
+    border-radius: 24px;
+}
+
+.auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1.1rem;
+}
+
+.auth-logo {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6ed9e6, #405eb5);
+    color: #fff;
+    font-weight: 800;
+}
+
+.auth-brand h1 {
+    font-size: 1.05rem;
+    letter-spacing: 0.08em;
+}
+
+.auth-brand h1 span {
+    color: #f1c879;
+}
+
+.auth-brand p {
+    margin-top: 0.15rem;
+    color: rgba(238, 246, 255, 0.65);
+    font-size: 0.75rem;
+}
+
+.auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 1rem;
+    padding: 4px;
+    border: 1px solid rgba(205, 225, 255, 0.10);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.auth-tab {
+    height: 36px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: rgba(238, 246, 255, 0.62);
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.auth-tab.active {
+    background: linear-gradient(135deg, #c93842, #941f2b);
+    color: #fff;
+}
+
+.auth-form {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.auth-form label {
+    display: grid;
+    gap: 0.35rem;
+    color: rgba(238, 246, 255, 0.72);
+    font-size: 0.72rem;
+}
+
+.auth-form input {
+    height: 42px;
+    border: 1px solid rgba(205, 225, 255, 0.14);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.055);
+    color: #fff;
+    font-family: inherit;
+    padding: 0 0.75rem;
+    outline: 0;
+}
+
+.auth-error {
+    min-height: 18px;
+    color: #ff9e9e;
+    font-size: 0.72rem;
+}
+
+.auth-submit {
+    height: 42px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #d14a55, #a92130);
+    color: #fff;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.account-btn,
+.brief-btn,
+.theme-toggle {
+    flex: 0 0 auto;
+}
+
+.account-btn {
+    max-width: 90px;
+    min-height: 34px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0.42rem 0.68rem;
+    border: 1px solid rgba(205, 225, 255, 0.16);
+    border-radius: 999px;
+    background: rgba(10, 29, 44, 0.72);
+    color: #edfaff;
+    font-family: inherit;
+    font-size: 0.68rem;
+    cursor: pointer;
+}
+
+.upload-sheet-card {
+    position: relative;
+    width: min(360px, calc(100vw - 32px));
+    padding: 1.25rem;
+    border-radius: 22px;
+    text-align: center;
+}
+
+.upload-sheet-card h2 {
+    margin-bottom: 0.25rem;
+}
+
+.upload-sheet-card p {
+    color: rgba(238, 246, 255, 0.68);
+    font-size: 0.82rem;
+}
+
+.upload-sheet-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    cursor: pointer;
+}
+
+.upload-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.upload-options button {
+    display: grid;
+    place-items: center;
+    gap: 0.45rem;
+    min-height: 110px;
+    border: 1px solid rgba(205, 225, 255, 0.12);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.055);
+    color: #fff;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.upload-option-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(101, 199, 212, 0.14);
+    color: #7de2ed;
+    font-size: 1.25rem;
+}
+
+.camera-card {
+    position: relative;
+    width: min(520px, calc(100vw - 32px));
+    overflow: hidden;
+    border-radius: 22px;
+}
+
+.camera-card video {
+    display: block;
+    width: 100%;
+    max-height: 72vh;
+    background: #080d14;
+    object-fit: cover;
+}
+
+.camera-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+    padding: 0.65rem 1rem;
+}
+
+.camera-actions button {
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+#camera-close {
+    padding: 0.65rem 0.9rem;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.camera-capture {
+    width: 48px;
+    height: 48px;
+    border: 5px solid rgba(255, 255, 255, 0.8) !important;
+    background: #cf3a46;
+}
