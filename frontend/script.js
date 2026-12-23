@@ -23,6 +23,20 @@ if (languageSelect) {
     };
 }
 
+const themeToggle = $("theme-toggle");
+const savedTheme = localStorage.getItem("absolute-ai-dark-theme");
+if (savedTheme === "dark") {
+    document.body.classList.add("dark-theme");
+}
+if (themeToggle) {
+    themeToggle.setAttribute("aria-pressed", String(document.body.classList.contains("dark-theme")));
+    themeToggle.onclick = () => {
+        const enabled = document.body.classList.toggle("dark-theme");
+        themeToggle.setAttribute("aria-pressed", String(enabled));
+        localStorage.setItem("absolute-ai-dark-theme", enabled ? "dark" : "light");
+    };
+}
+
 function updateClock() {
     if (!countrySelect) return;
     const [timeZone] = countrySelect.value.split("|");
