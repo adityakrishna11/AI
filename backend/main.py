@@ -1,0 +1,143 @@
+import os
+from pathlib import Path
+
+try:
+    from importlib import import_module
+
+    dotenv = import_module("dotenv")
+    load_dotenv = dotenv.load_dotenv
+except (ImportError, AttributeError):
+    def load_dotenv(path=None, **kwargs):
+        """Small fallback for environments where python-dotenv is not installed."""
+        if not path:
+            return False
+        env_path = Path(path)
+        if not env_path.is_file():
+            return False
+        loaded = False
+        for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.strip()
+            value = value.strip().strip('"').strip("'")
+            if key and key not in os.environ:
+                os.environ[key] = value
+                loaded = True
+        return loaded
+
+from fastapi import FastAPI, HTTPException, Request  # type: ignore
+try:
+    from importlib import import_module
+
+    StaticFiles = import_module("starlette.staticfiles").StaticFiles
+except ImportError:
+    StaticFiles = None
+
+try:
+    genai = import_module("google.genai")
+    types = genai.types
+except (ImportError, AttributeError):
+    genai = None
+
+    class _MissingPart:
+        @classmethod
+        def from_bytes(cls, **kwargs):
+            raise HTTPException(500, "Google Gen AI package is missing")
+
+    class _Types:
+        Part = _MissingPart
+
+    types = _Types()
+
+try:
+    from pydantic import BaseModel  # type: ignore
+except ImportError:
+    class BaseModel:
+        """Minimal fallback for environments without Pydantic."""
+
+        def __init__(self, **data):
+            for key, value in data.items():
+                setattr(self, key, value)
+
+HERE = Path(__file__).resolve().parent
+load_dotenv(HERE / ".env")
+
+API_KEY = os.getenv("GEMINI_API_KEY")
+MODELS = list(dict.fromkeys([
+    os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+]))
+SYSTEM = (
+    "You are 'ABSOLUTE AI', a warm and helpful personal assistant. "
+    "Always respond in English, concisely and conversationally, without markdown."
+)
+
+client = genai.Client(api_key=API_KEY) if API_KEY else None
+app = FastAPI(title="Voice Assistant API")
+
+
+class ChatRequest(BaseModel):
+    message: str
+
+
+def generate(contents, config=None):
+    """Try each model in turn and return the first text reply."""
+    if not client:
+        raise HTTPException(500, "GEMINI_API_KEY is missing from the .env file")
+
+    error = "Empty reply"
+    for model in MODELS:
+        try:
+            text = client.models.generate_content(
+                model=model,
+                contents=contents,
+                config=config,
+            ).text
+            if text:
+                return text.strip()
+        except Exception as e:
+            error = str(e)
+            print(f"Error with {model}: {error}")
+    raise HTTPException(502, f"AI service error: {error}")
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/api/transcribe")
+async def transcribe(request: Request):
+    audio = await request.body()
+    mime = request.headers.get("content-type", "audio/webm").split(";")[0]
+    part = types.Part.from_bytes(data=audio, mime_type=mime)
+    return {"text": generate(["Write only the words spoken in this audio.", part])}
+
+
+@app.post("/chat")
+@app.post("/api/chat")
+def chat(request: ChatRequest):
+    reply = generate(request.message, {"system_instruction": SYSTEM})
+    return {"reply": reply, "response": reply}
+
+
+@app.delete("/api/history")
+def clear_history():
+    return {"ok": True}
+
+
+root = HERE.parent
+app.mount("/assets", StaticFiles(directory=root / "assets"))
+static_dir = HERE.parent / "frontend"
+app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")
+
+
+if __name__ == "__main__":
+    try:
+        uvicorn = import_module("uvicorn")
+    except ImportError:
+        raise RuntimeError("uvicorn is required to run this server")
+    uvicorn.run(app, host="127.0.0.1", port=8001)

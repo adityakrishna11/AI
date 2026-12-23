@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> ABSOLUTE AI | Your Futuristic Voice Assistant</title>
+    <meta name="description"
+        content="Meet Nexis AI, a cutting-edge voice assistant powered by advanced artificial intelligence. Ask anything and get instant voice responses.">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-section">
+                <h1>ABSOLUTE - AI </h1>
+                <p> AURA Assistant</p>
+            </div>
+            <div class="status-badge">
+                <div class="status-dot"></div>
+                SYSTEM ACTIVE
+            </div>
+        </header>
+
+        <section class="assistant-section">
+            <div class="orb-wrapper">
+                <div class="visualizer-ring"></div>
+                <div class="visualizer-ring"></div>
+                <div class="visualizer-ring"></div>
+                <div class="orb-container" id="orb-trigger">
+                    <div class="status-ring"></div>
+                    <img src="../assets/Comedy Mukesh GIF.gif" alt="AI Assistant Orb" id="actor-image">
+                </div>
+            </div>
+        </section>
+
+        <aside class="info-sidebar">
+            <h2 class="section-title">Communication</h2>
+            <div class="chat-display">
+                <div class="message-box">
+                    <span class="msg-label">You</span>
+                    <p id="user-input-text">Listening for command...</p>
+                </div>
+                <div class="message-box">
+                    <span class="msg-label">ABSOLUTE-AI</span>
+                    <p id="ai-response-text">Initializing personal assistant protocols...</p>
+                </div>
+            </div>
+        </aside>
+
+        <section class="controls-bar">
+            <button id="mic-toggle" class="btn btn-primary">
+                <svg class="mic-icon" viewBox="0 0 24 24">
+                    <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
+                    <path
+                        d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
+                </svg>
+                <span id="btn-text">Voice Command</span>
+            </button>
+            <button id="clear-btn" class="btn">Reset Session</button>
+        </section>
+        <div id="corner-text">ABSOLUTE AI, made by Aditya Krishna.S</div>
+    </div>
+
+    <script src="bg.js"></script>
+    <script src="voice.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
