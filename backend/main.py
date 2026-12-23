@@ -71,10 +71,14 @@ configured_model = os.getenv("GEMINI_MODEL", DEFAULT_MODEL)
 if configured_model in {"gemini-2.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"}:
     configured_model = DEFAULT_MODEL
 MODELS = [configured_model]
-SYSTEM = (
-    "You are 'ABSOLUTE AI', a warm and helpful personal assistant. "
-    "Always respond in English, concisely and conversationally, without markdown."
-)
+LANGUAGES = {
+    "en": "English",
+    "ml": "Malayalam",
+    "hi": "Hindi",
+    "ta": "Tamil",
+    "te": "Telugu",
+    "kn": "Kannada",
+}
 
 client = genai.Client(api_key=API_KEY) if API_KEY else None
 app = FastAPI(title="Voice Assistant API")
@@ -82,6 +86,7 @@ app = FastAPI(title="Voice Assistant API")
 
 class ChatRequest(BaseModel):
     message: str
+    language: str = "en"
 
 
 def generate(contents, config=None):
@@ -105,7 +110,7 @@ def generate(contents, config=None):
     raise HTTPException(502, f"AI service error: {error}")
 
 
-def generate_stream(message):
+def generate_stream(message, language="en"):
     """Stream the first successful Gemini response as plain text."""
     if not client:
         raise HTTPException(500, "GEMINI_API_KEY is missing from the .env file")
@@ -116,7 +121,11 @@ def generate_stream(message):
                 model=model,
                 contents=message,
                 config={
-                    "system_instruction": SYSTEM,
+                    "system_instruction": (
+                        "You are 'ABSOLUTE AI', a warm and helpful personal assistant. "
+                        f"Always reply in {LANGUAGES.get(language, 'English')}. "
+                        "Keep the reply concise, conversational, and without markdown."
+                    ),
                     "max_output_tokens": 300,
                 },
             ):
@@ -138,10 +147,16 @@ def health():
 async def transcribe(request: Request):
     audio = await request.body()
     mime = request.headers.get("content-type", "audio/webm").split(";")[0]
+    language = request.headers.get("x-language", "en")
+    language_name = LANGUAGES.get(language, "English")
     part = types.Part.from_bytes(data=audio, mime_type=mime)
     return {
         "text": generate(
-            ["Transcribe the speech exactly. Return only the spoken words.", part],
+            [
+                f"Transcribe the speech exactly in {language_name}. "
+                "Return only the spoken words.",
+                part,
+            ],
             {"max_output_tokens": 100},
         )
     }
@@ -151,7 +166,7 @@ async def transcribe(request: Request):
 @app.post("/api/chat")
 def chat(request: ChatRequest):
     return StreamingResponse(
-        generate_stream(request.message),
+        generate_stream(request.message, request.language),
         media_type="text/plain",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )

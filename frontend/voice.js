@@ -6,7 +6,9 @@
   synth.speak = (utterance) => {
     const voices = synth.getVoices();
     const preferred = ["Ana", "Aria", "Jenny", "Zira", "Google UK English Female", "Samantha"];
-    const voice = preferred
+    const langPrefix = (utterance.lang || "en-IN").slice(0, 2);
+    const languageVoice = voices.find(v => v.lang.toLowerCase().startsWith(langPrefix));
+    const voice = languageVoice || preferred
       .map(name => voices.find(v => v.lang.startsWith("en") && v.name.includes(name)))
       .find(Boolean);
 

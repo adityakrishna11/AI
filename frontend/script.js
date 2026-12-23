@@ -10,6 +10,14 @@ const userText = $("user-input-text");
 const aiText = $("ai-response-text");
 let recorder;
 let busy = false;
+const languageSelect = $("language-select");
+const savedLanguage = localStorage.getItem("absolute-ai-language") || "en";
+if (languageSelect) {
+    languageSelect.value = savedLanguage;
+    languageSelect.onchange = () => {
+        localStorage.setItem("absolute-ai-language", languageSelect.value);
+    };
+}
 
 userText.innerText = "Click Voice Command and speak.";
 aiText.innerText = "Ready.";
@@ -37,7 +45,12 @@ async function answer(audio) {
     busy = true;
     try {
         userText.innerText = "Processing...";
-        const { text } = await call("/transcribe", { method: "POST", body: audio });
+        const language = languageSelect?.value || "en";
+        const { text } = await call("/transcribe", {
+            method: "POST",
+            headers: { "X-Language": language },
+            body: audio,
+        });
         if (!text) throw new Error("I did not hear anything.");
         userText.innerText = text;
         aiText.innerText = "Thinking...";
@@ -46,7 +59,7 @@ async function answer(audio) {
         const response = await fetch("/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message: text }),
+            body: JSON.stringify({ message: text, language }),
         });
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}: ${await response.text()}`);
@@ -84,6 +97,15 @@ async function answer(audio) {
 function speakSentence(text) {
     if (!text) return;
     const speech = new SpeechSynthesisUtterance(text);
+    const languageNames = {
+        en: "en-IN",
+        ml: "ml-IN",
+        hi: "hi-IN",
+        ta: "ta-IN",
+        te: "te-IN",
+        kn: "kn-IN",
+    };
+    speech.lang = languageNames[languageSelect?.value || "en"] || "en-IN";
     speech.pitch = 1.6;
     speech.rate = 1.05;
     speechSynthesis.speak(speech);
