@@ -1047,6 +1047,156 @@ body.dark-theme .controls-bar {
     background: rgba(5, 16, 28, 0.82);
 }
 
+.gift-clicker {
+    position: fixed;
+    left: 18px;
+    bottom: 18px;
+    z-index: 120;
+    width: 58px;
+    height: 58px;
+    border: 0;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    cursor: pointer;
+    transition: left 0.32s cubic-bezier(.2,.8,.2,1), top 0.32s cubic-bezier(.2,.8,.2,1),
+        transform 0.18s ease;
+}
+
+.gift-clicker:hover {
+    transform: scale(1.08) rotate(-2deg);
+}
+
+.gift-box,
+.gift-lid,
+.gift-ribbon {
+    position: absolute;
+    display: block;
+}
+
+.gift-box {
+    left: 10px;
+    bottom: 8px;
+    width: 38px;
+    height: 30px;
+    border-radius: 5px;
+    background: #bd2f3b;
+    box-shadow: inset 0 -5px 0 rgba(120, 20, 31, 0.18);
+}
+
+.gift-lid {
+    left: 7px;
+    bottom: 35px;
+    width: 44px;
+    height: 10px;
+    border-radius: 4px;
+    background: #d84a55;
+}
+
+.gift-ribbon {
+    left: 25px;
+    bottom: 8px;
+    width: 8px;
+    height: 37px;
+    background: #efd39a;
+}
+
+.gift-clicker::before,
+.gift-clicker::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    width: 15px;
+    height: 9px;
+    border: 4px solid #efd39a;
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+}
+
+.gift-clicker::before {
+    left: 10px;
+    transform: rotate(-30deg);
+}
+
+.gift-clicker::after {
+    right: 10px;
+    transform: rotate(30deg);
+}
+
+.gift-love {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    background: rgba(3, 10, 18, 0.58);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.gift-love[hidden] {
+    display: none;
+}
+
+.gift-love-card {
+    position: relative;
+    width: min(330px, calc(100vw - 40px));
+    padding: 2.2rem 1.5rem 1.8rem;
+    border: 1px solid rgba(255, 220, 160, 0.22);
+    border-radius: 24px;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.035)),
+        rgba(55, 24, 34, 0.92);
+    color: #fff;
+    text-align: center;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.48);
+    animation: gift-love-in 0.35s cubic-bezier(.2,.8,.2,1);
+}
+
+.gift-love-card h2 {
+    margin: 0.5rem 0 0.25rem;
+    font-size: 2rem;
+}
+
+.gift-love-card p {
+    margin: 0;
+    color: rgba(255, 245, 235, 0.72);
+}
+
+.love-heart {
+    color: #ff5d69;
+    font-size: 3.5rem;
+    line-height: 1;
+    filter: drop-shadow(0 8px 18px rgba(255, 93, 105, 0.35));
+    animation: love-heart 1s ease-in-out infinite;
+}
+
+#gift-love-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    cursor: pointer;
+}
+
+@keyframes gift-love-in {
+    from { opacity: 0; transform: translateY(12px) scale(0.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes love-heart {
+    50% { transform: scale(1.12); }
+}
+
 body.dark-theme .theme-toggle {
     background:
         linear-gradient(135deg, rgba(92, 154, 180, 0.16), rgba(255, 255, 255, 0.025)),

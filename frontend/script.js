@@ -444,6 +444,74 @@ async function describeSelectedImage() {
         busy = false;
     }
 }
+
+let giftClicks = 0;
+const giftClicker = $("gift-clicker");
+const giftLove = $("gift-love");
+
+function moveGift() {
+    if (!giftClicker) return;
+    const margin = 20;
+    const maxX = window.innerWidth - giftClicker.offsetWidth - margin;
+    const maxY = window.innerHeight - giftClicker.offsetHeight - margin;
+    const x = margin + Math.random() * Math.max(1, maxX - margin);
+    const y = margin + Math.random() * Math.max(1, maxY - margin);
+    giftClicker.style.left = `${x}px`;
+    giftClicker.style.top = `${y}px`;
+    giftClicker.style.bottom = "auto";
+}
+
+function burstLove() {
+    const colors = ["#ff5d69", "#ffd36a", "#66b58b", "#fff"];
+    for (let i = 0; i < 38; i++) {
+        const heart = document.createElement("span");
+        heart.textContent = i % 4 === 0 ? "♥" : "✦";
+        heart.style.position = "fixed";
+        heart.style.left = `${50 + (Math.random() - 0.5) * 18}%`;
+        heart.style.top = `${55 + (Math.random() - 0.5) * 12}%`;
+        heart.style.zIndex = "210";
+        heart.style.color = colors[i % colors.length];
+        heart.style.fontSize = `${12 + Math.random() * 18}px`;
+        heart.style.pointerEvents = "none";
+        heart.style.transition = "transform 1.25s ease-out, opacity 1.25s ease-out";
+        document.body.appendChild(heart);
+        requestAnimationFrame(() => {
+            heart.style.transform = `translate(${(Math.random() - 0.5) * 420}px, ${-120 - Math.random() * 300}px) rotate(${Math.random() * 360}deg)`;
+            heart.style.opacity = "0";
+        });
+        setTimeout(() => heart.remove(), 1300);
+    }
+}
+
+if (giftClicker) {
+    giftClicker.onclick = () => {
+        giftClicks += 1;
+        giftClicker.animate(
+            [
+                { transform: "scale(1) rotate(0)" },
+                { transform: "scale(1.18) rotate(-8deg)" },
+                { transform: "scale(1) rotate(0)" }
+            ],
+            { duration: 220 }
+        );
+        if (giftClicks >= 6) {
+            giftLove.hidden = false;
+            burstLove();
+            speakSentence("Love you.");
+            giftClicks = 0;
+            giftClicker.style.left = "18px";
+            giftClicker.style.top = "auto";
+            giftClicker.style.bottom = "18px";
+        } else {
+            moveGift();
+        }
+    };
+}
+
+$("gift-love-close").onclick = () => {
+    giftLove.hidden = true;
+};
+
 $("clear-btn").onclick = async () => {
     speechSynthesis.cancel();
     try {
