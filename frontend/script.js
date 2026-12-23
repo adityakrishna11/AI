@@ -43,6 +43,30 @@ async function call(path, options) {
     return data;
 }
 
+function addChatBubble(role, text) {
+    const messages = $("chat-messages");
+    const bubble = document.createElement("div");
+    bubble.className = `chat-bubble ${role === "user" ? "user-bubble" : "ai-bubble"}`;
+    bubble.innerHTML = `
+        <span class="bubble-label">${role === "user" ? "You" : "ABSOLUTE-AI"}</span>
+        <p></p>
+    `;
+    bubble.querySelector("p").textContent = text;
+    messages.appendChild(bubble);
+    messages.parentElement.scrollTop = messages.parentElement.scrollHeight;
+    return bubble;
+}
+
+function addTypingBubble() {
+    const messages = $("chat-messages");
+    const bubble = document.createElement("div");
+    bubble.className = "chat-bubble ai-bubble typing-bubble";
+    bubble.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+    messages.appendChild(bubble);
+    messages.parentElement.scrollTop = messages.parentElement.scrollHeight;
+    return bubble;
+}
+
 async function answer(audio) {
     busy = true;
     try {
@@ -55,7 +79,8 @@ async function answer(audio) {
         });
         if (!text) throw new Error("I did not hear anything.");
         userText.innerText = text;
-        aiText.innerText = "Thinking...";
+        addChatBubble("user", text);
+        const typingBubble = addTypingBubble();
 
         speechSynthesis.cancel();
         const response = await fetch("/api/chat", {
@@ -76,6 +101,7 @@ async function answer(audio) {
         const decoder = new TextDecoder();
         let reply = "";
         let speechBuffer = "";
+        let replyBubble = null;
 
         while (true) {
             const { value, done } = await reader.read();
@@ -84,7 +110,12 @@ async function answer(audio) {
             const part = decoder.decode(value, { stream: true });
             reply += part;
             speechBuffer += part;
-            aiText.innerText = reply;
+            if (!replyBubble) {
+                typingBubble.remove();
+                replyBubble = addChatBubble("ai", "");
+            }
+            replyBubble.querySelector("p").textContent = reply;
+            $("chat-messages").parentElement.scrollTop = $("chat-messages").parentElement.scrollHeight;
 
             const sentence = speechBuffer.match(/^[\s\S]*[.!?](?=\s)/);
             if (sentence) {
@@ -96,7 +127,9 @@ async function answer(audio) {
         speechBuffer += decoder.decode();
         if (speechBuffer.trim()) speakSentence(speechBuffer.trim());
     } catch (e) {
-        aiText.innerText = "Error: " + e.message;
+        const existingTyping = document.querySelector(".typing-bubble");
+        existingTyping?.remove();
+        addChatBubble("ai", "Error: " + e.message);
     }
     busy = false;
 }
@@ -171,7 +204,7 @@ $("image-input").onchange = async (event) => {
     $("selected-image").src = selectedImage;
     $("image-preview").hidden = false;
     userText.innerText = "Image uploaded";
-    aiText.innerText = "Image ready. Ask a question or describe the image.";
+    addChatBubble("user", "Image uploaded");
     describeSelectedImage();
 };
 $("remove-image").onclick = () => {
@@ -183,7 +216,7 @@ $("remove-image").onclick = () => {
 async function describeSelectedImage() {
     if (!selectedImage || busy) return;
     busy = true;
-    aiText.innerText = "Analyzing image...";
+    const typingBubble = addTypingBubble();
     const language = languageSelect?.value || "en";
     try {
         const response = await fetch("/api/chat", {
@@ -202,13 +235,19 @@ async function describeSelectedImage() {
         const decoder = new TextDecoder();
         let reply = "";
         let speechBuffer = "";
+        let replyBubble = null;
         while (true) {
             const { value, done } = await reader.read();
             if (done) break;
             const part = decoder.decode(value, { stream: true });
             reply += part;
             speechBuffer += part;
-            aiText.innerText = reply;
+            if (!replyBubble) {
+                typingBubble.remove();
+                replyBubble = addChatBubble("ai", "");
+            }
+            replyBubble.querySelector("p").textContent = reply;
+            $("chat-messages").parentElement.scrollTop = $("chat-messages").parentElement.scrollHeight;
             const sentence = speechBuffer.match(/^[\s\S]*[.!?](?=\s)/);
             if (sentence) {
                 speakSentence(sentence[0].trim());
@@ -218,7 +257,8 @@ async function describeSelectedImage() {
         speechBuffer += decoder.decode();
         if (speechBuffer.trim()) speakSentence(speechBuffer.trim());
     } catch (error) {
-        aiText.innerText = "Error: " + error.message;
+        document.querySelector(".typing-bubble")?.remove();
+        addChatBubble("ai", "Error: " + error.message);
     } finally {
         busy = false;
     }
@@ -231,6 +271,8 @@ $("clear-btn").onclick = async () => {
         selectedImageMime = "image/jpeg";
         $("image-input").value = "";
         $("image-preview").hidden = true;
+        $("chat-messages").innerHTML = "";
+        addChatBubble("ai", "Session reset.");
         userText.innerText = "Click Voice Command and speak.";
         aiText.innerText = "Session reset.";
     } catch (e) {

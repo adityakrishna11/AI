@@ -67,14 +67,13 @@
         <aside class="info-sidebar">
             <h2 class="section-title">Communication</h2>
             <div class="chat-display">
-                <div class="message-box">
-                    <span class="msg-label">You</span>
-                    <p id="user-input-text">Listening for command...</p>
+                <div id="chat-messages" class="chat-messages" aria-live="polite">
+                    <div class="chat-bubble ai-bubble">
+                        <span class="bubble-label">ABSOLUTE-AI</span>
+                        <p id="ai-response-text">Ready.</p>
+                    </div>
                 </div>
-                <div class="message-box">
-                    <span class="msg-label">ABSOLUTE-AI</span>
-                    <p id="ai-response-text">Initializing personal assistant protocols...</p>
-                </div>
+                <p id="user-input-text" hidden></p>
                 <div id="image-preview" class="image-preview" hidden>
                     <img id="selected-image" alt="Selected image">
                     <button id="remove-image" type="button" aria-label="Remove image">×</button>
