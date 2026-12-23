@@ -66,11 +66,8 @@ HERE = Path(__file__).resolve().parent
 load_dotenv(HERE / ".env")
 
 API_KEY = os.getenv("GEMINI_API_KEY")
-MODELS = list(dict.fromkeys([
-    os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
-    "gemini-3.6-flash",
-    "gemini-3.5-flash-lite",
-]))
+DEFAULT_MODEL = "gemini-2.5-flash-lite"
+MODELS = [DEFAULT_MODEL]
 SYSTEM = (
     "You are 'ABSOLUTE AI', a warm and helpful personal assistant. "
     "Always respond in English, concisely and conversationally, without markdown."
@@ -139,7 +136,12 @@ async def transcribe(request: Request):
     audio = await request.body()
     mime = request.headers.get("content-type", "audio/webm").split(";")[0]
     part = types.Part.from_bytes(data=audio, mime_type=mime)
-    return {"text": generate(["Write only the words spoken in this audio.", part])}
+    return {
+        "text": generate(
+            ["Transcribe the speech exactly. Return only the spoken words.", part],
+            {"max_output_tokens": 100},
+        )
+    }
 
 
 @app.post("/chat")
