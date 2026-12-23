@@ -41,6 +41,53 @@
       ctx.fill();
     }
 
+    const scale = Math.min(1.15, Math.max(0.72, width / 1500));
+    const santaX = width - 118 * scale;
+    const santaY = height - 112 * scale;
+    ctx.save();
+    ctx.translate(santaX, santaY);
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = "#c92632";
+    ctx.beginPath();
+    ctx.arc(0, 0, 34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-28, -20);
+    ctx.quadraticCurveTo(-35, -70, 18, -62);
+    ctx.quadraticCurveTo(42, -42, 28, -18);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#fffaf2";
+    ctx.beginPath();
+    ctx.arc(0, 3, 27, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-30, -28);
+    ctx.quadraticCurveTo(-20, -70, 18, -63);
+    ctx.quadraticCurveTo(44, -48, 30, -22);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#f4c9b0";
+    ctx.beginPath();
+    ctx.arc(0, -28, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.ellipse(0, -7, 27, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#222";
+    ctx.beginPath();
+    ctx.arc(-7, -31, 2, 0, Math.PI * 2);
+    ctx.arc(7, -31, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
     if (!reducedMotion) requestAnimationFrame(draw);
   }
 
