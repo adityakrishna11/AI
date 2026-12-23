@@ -134,52 +134,6 @@ if (carryThemeButton) {
         aiText.innerText = enabled ? "Carry Stories theme enabled." : "Christmas theme enabled.";
     };
 }
-$("story-btn").onclick = async () => {
-    if (busy) return;
-    busy = true;
-    speechSynthesis.cancel();
-    userText.innerText = "Christmas story";
-    aiText.innerText = "Starting a festive story...";
-
-    try {
-        const response = await fetch("/api/chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                message: "Tell me a short magical Christmas story in 2 or 3 warm, simple sentences."
-            })
-        });
-        if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let reply = "";
-        let speechBuffer = "";
-
-        while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-
-            const part = decoder.decode(value, { stream: true });
-            reply += part;
-            speechBuffer += part;
-            aiText.innerText = reply;
-
-            const sentence = speechBuffer.match(/^[\s\S]*[.!?](?=\s)/);
-            if (sentence) {
-                speakSentence(sentence[0].trim());
-                speechBuffer = speechBuffer.slice(sentence[0].length);
-            }
-        }
-
-        speechBuffer += decoder.decode();
-        if (speechBuffer.trim()) speakSentence(speechBuffer.trim());
-    } catch (error) {
-        aiText.innerText = "Error: " + error.message;
-    } finally {
-        busy = false;
-    }
-};
 $("clear-btn").onclick = async () => {
     speechSynthesis.cancel();
     try {
