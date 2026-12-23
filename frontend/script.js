@@ -13,12 +13,50 @@ let busy = false;
 let selectedImage = null;
 let selectedImageMime = "image/jpeg";
 const languageSelect = $("language-select");
+const countrySelect = $("country-select");
+let clockTimer;
 const savedLanguage = localStorage.getItem("absolute-ai-language") || "en";
 if (languageSelect) {
     languageSelect.value = savedLanguage;
     languageSelect.onchange = () => {
         localStorage.setItem("absolute-ai-language", languageSelect.value);
     };
+}
+
+function updateClock() {
+    if (!countrySelect) return;
+    const [timeZone] = countrySelect.value.split("|");
+    const now = new Date();
+
+    $("current-time").textContent = new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+    }).format(now);
+
+    $("current-date").textContent = new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        weekday: "long",
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+    }).format(now);
+}
+
+if (countrySelect) {
+    const savedCountry = localStorage.getItem("absolute-ai-country");
+    if (savedCountry && [...countrySelect.options].some(option => option.value === savedCountry)) {
+        countrySelect.value = savedCountry;
+    }
+    countrySelect.onchange = () => {
+        localStorage.setItem("absolute-ai-country", countrySelect.value);
+        updateClock();
+    };
+    updateClock();
+    clearInterval(clockTimer);
+    clockTimer = setInterval(updateClock, 1000);
 }
 
 userText.innerText = "Click Voice Command and speak.";
