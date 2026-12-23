@@ -69,6 +69,9 @@ function addTypingBubble() {
 
 async function answer(audio) {
     busy = true;
+    const orb = document.querySelector(".orb-wrapper");
+    orb?.classList.remove("listening-state", "speaking-state");
+    orb?.classList.add("thinking");
     try {
         userText.innerText = "Processing...";
         const language = languageSelect?.value || "en";
@@ -132,6 +135,7 @@ async function answer(audio) {
         addChatBubble("ai", "Error: " + e.message);
     }
     busy = false;
+    document.querySelector(".orb-wrapper")?.classList.remove("thinking", "listening-state", "speaking-state");
 }
 
 function speakSentence(text) {
@@ -150,6 +154,14 @@ function speakSentence(text) {
     speech.pitch = isMalayalam ? 1.28 : 1.12;
     speech.rate = isMalayalam ? 0.92 : 1.02;
     speech.volume = 1;
+    const orb = document.querySelector(".orb-wrapper");
+    speech.onstart = () => {
+        orb?.classList.remove("thinking", "listening-state");
+        orb?.classList.add("speaking-state");
+    };
+    speech.onend = speech.onerror = () => {
+        orb?.classList.remove("speaking-state", "thinking", "listening-state");
+    };
     speechSynthesis.speak(speech);
 }
 
@@ -160,12 +172,14 @@ async function toggleMic() {
     try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const chunks = [];
+        document.querySelector(".orb-wrapper")?.classList.add("listening-state");
         $("orb-trigger").classList.add("listening");
         $("mic-toggle").classList.add("active");
         recorder = new MediaRecorder(stream);
         recorder.ondataavailable = (e) => chunks.push(e.data);
         recorder.onstop = () => {
             stream.getTracks().forEach((t) => t.stop());
+            document.querySelector(".orb-wrapper")?.classList.remove("listening-state");
             $("orb-trigger").classList.remove("listening");
             $("mic-toggle").classList.remove("active");
             $("btn-text").innerText = "Voice Command";
