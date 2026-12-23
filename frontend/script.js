@@ -191,8 +191,10 @@ function speakSentence(text) {
         kn: "kn-IN",
     };
     speech.lang = languageNames[languageSelect?.value || "en"] || "en-IN";
-    speech.pitch = 1.6;
-    speech.rate = 1.05;
+    const isMalayalam = speech.lang.toLowerCase().startsWith("ml");
+    speech.pitch = isMalayalam ? 1.28 : 1.12;
+    speech.rate = isMalayalam ? 0.92 : 1.02;
+    speech.volume = 1;
     speechSynthesis.speak(speech);
 }
 
