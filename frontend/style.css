@@ -895,3 +895,109 @@ body::before {
         0 16px 40px rgba(4, 18, 31, 0.38),
         inset 0 1px 0 rgba(255, 255, 255, 0.10);
 }
+
+.traditional-christmas {
+    --primary: #dcae62;
+    --secondary: #b9323a;
+    --accent: #28704a;
+    --border: rgba(255, 215, 145, 0.22);
+}
+
+.traditional-christmas .container {
+    border: 2px solid rgba(207, 55, 62, 0.46);
+    background:
+        radial-gradient(circle at 50% 0%, rgba(255, 205, 112, 0.08), transparent 24%),
+        linear-gradient(145deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.025)),
+        rgba(8, 24, 34, 0.70);
+    box-shadow:
+        0 30px 90px rgba(5, 20, 18, 0.52),
+        inset 0 0 0 4px rgba(42, 112, 72, 0.16),
+        inset 0 1px 0 rgba(255, 240, 184, 0.16);
+}
+
+.christmas-garland {
+    position: absolute;
+    top: -8px;
+    left: 8%;
+    right: 8%;
+    height: 38px;
+    z-index: 40;
+    border-top: 9px solid #225f43;
+    border-radius: 50%;
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.25));
+    pointer-events: none;
+}
+
+.christmas-garland::before,
+.christmas-garland::after {
+    content: "";
+    position: absolute;
+    top: -15px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #ffd36a;
+    box-shadow:
+        25px 7px 0 #b8323a,
+        50px 11px 0 #ffd36a,
+        75px 13px 0 #28704a,
+        100px 11px 0 #ffd36a,
+        125px 7px 0 #b8323a;
+}
+
+.christmas-garland::before {
+    left: 8%;
+}
+
+.christmas-garland::after {
+    right: 28%;
+}
+
+.christmas-garland span {
+    position: absolute;
+    top: -14px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #b8323a;
+    box-shadow: 0 3px 8px rgba(184, 50, 58, 0.55);
+}
+
+.christmas-garland span:nth-child(1) { left: 20%; background: #d8ad58; }
+.christmas-garland span:nth-child(2) { left: 35%; background: #b8323a; }
+.christmas-garland span:nth-child(3) { left: 50%; background: #28704a; }
+.christmas-garland span:nth-child(4) { left: 65%; background: #d8ad58; }
+.christmas-garland span:nth-child(5) { left: 80%; background: #b8323a; }
+
+.traditional-christmas .status-badge {
+    border-color: rgba(120, 190, 140, 0.32);
+    background: rgba(34, 95, 67, 0.24);
+    color: #d9edda;
+}
+
+.traditional-christmas .status-dot {
+    background: #73bd83;
+    box-shadow: 0 0 12px #73bd83;
+}
+
+.traditional-christmas .btn-primary {
+    background: linear-gradient(135deg, #c93842, #941f2b);
+    color: #fff8dc;
+    box-shadow: 0 12px 35px rgba(175, 40, 49, 0.32);
+}
+
+.traditional-christmas .controls-bar {
+    border-color: rgba(255, 215, 145, 0.18);
+    background: rgba(20, 47, 42, 0.78);
+}
+
+.traditional-christmas .info-sidebar {
+    border-color: rgba(228, 190, 118, 0.18);
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.025)),
+        rgba(18, 48, 39, 0.66);
+}
+
+.traditional-christmas .msg-label {
+    color: #e8c66f;
+}

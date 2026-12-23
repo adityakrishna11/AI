@@ -33,7 +33,9 @@
   function pine(x, y, scale, light = false) {
     ctx.fillStyle = "#6f4d34";
     ctx.fillRect(x - 3 * scale, y - 34 * scale, 6 * scale, 34 * scale);
-    ctx.fillStyle = light ? "#72bfc4" : "#3f9da3";
+    ctx.fillStyle = document.body.classList.contains("traditional-christmas")
+      ? (light ? "#4e9262" : "#2f7650")
+      : (light ? "#72bfc4" : "#3f9da3");
 
     for (let i = 0; i < 4; i++) {
       const top = y - (78 - i * 18) * scale;
