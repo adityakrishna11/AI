@@ -67,8 +67,9 @@ load_dotenv(HERE / ".env")
 
 API_KEY = os.getenv("GEMINI_API_KEY")
 MODELS = list(dict.fromkeys([
-    os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
-    "gemini-2.5-flash-lite",
+    os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
 ]))
 SYSTEM = (
     "You are 'ABSOLUTE AI', a warm and helpful personal assistant. "
@@ -105,25 +106,26 @@ def generate(contents, config=None):
 
 
 def generate_stream(message):
-    """Stream short text replies without waiting for the full answer."""
+    """Stream the first successful Gemini response as plain text."""
     if not client:
-        yield "Sorry, the AI service is not configured."
-        return
+        raise HTTPException(500, "GEMINI_API_KEY is missing from the .env file")
 
-    error = "Empty reply"
     for model in MODELS:
         try:
             for chunk in client.models.generate_content_stream(
                 model=model,
                 contents=message,
-                config={"system_instruction": SYSTEM, "max_output_tokens": 200},
+                config={
+                    "system_instruction": SYSTEM,
+                    "max_output_tokens": 300,
+                },
             ):
-                if getattr(chunk, "text", None):
+                if chunk.text:
                     yield chunk.text
             return
-        except Exception as e:
-            error = str(e)
-            print(f"Error with {model}: {error}")
+        except Exception as error:
+            print(f"Streaming error with {model}: {error}")
+
     yield "Sorry, something went wrong. Please try again."
 
 
@@ -145,11 +147,8 @@ async def transcribe(request: Request):
 def chat(request: ChatRequest):
     return StreamingResponse(
         generate_stream(request.message),
-        media_type="text/plain; charset=utf-8",
-        headers={
-            "Cache-Control": "no-cache",
-            "X-Accel-Buffering": "no",
-        },
+        media_type="text/plain",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
 

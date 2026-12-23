@@ -40,17 +40,20 @@ async function answer(audio) {
         userText.innerText = text;
         aiText.innerText = "Thinking...";
 
-        const res = await fetch("/api/chat", {
+        speechSynthesis.cancel();
+        const response = await fetch("/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ message: text }),
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+        }
 
-        const reader = res.body.getReader();
+        const reader = response.body.getReader();
         const decoder = new TextDecoder();
         let reply = "";
-        let pending = "";
+        let speechBuffer = "";
 
         while (true) {
             const { value, done } = await reader.read();
@@ -58,33 +61,30 @@ async function answer(audio) {
 
             const part = decoder.decode(value, { stream: true });
             reply += part;
-            pending += part;
+            speechBuffer += part;
             aiText.innerText = reply;
 
-            const match = pending.match(/[\s\S]*?[.!?](?:\s|$)/);
-            if (match) {
-                const spoken = match[0].trim();
-                if (spoken) {
-                    const utterance = new SpeechSynthesisUtterance(spoken);
-                    utterance.pitch = 1.6;
-                    utterance.rate = 1.1;
-                    speechSynthesis.speak(utterance);
-                }
-                pending = pending.slice(match[0].length);
+            const sentence = speechBuffer.match(/^[\s\S]*[.!?](?=\s)/);
+            if (sentence) {
+                speakSentence(sentence[0].trim());
+                speechBuffer = speechBuffer.slice(sentence[0].length);
             }
         }
 
-        pending += decoder.decode();
-        if (pending.trim()) {
-            const utterance = new SpeechSynthesisUtterance(pending.trim());
-            utterance.pitch = 1.6;
-            utterance.rate = 1.1;
-            speechSynthesis.speak(utterance);
-        }
+        speechBuffer += decoder.decode();
+        if (speechBuffer.trim()) speakSentence(speechBuffer.trim());
     } catch (e) {
         aiText.innerText = "Error: " + e.message;
     }
     busy = false;
+}
+
+function speakSentence(text) {
+    if (!text) return;
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.pitch = 1.6;
+    speech.rate = 1.05;
+    speechSynthesis.speak(speech);
 }
 
 async function toggleMic() {
