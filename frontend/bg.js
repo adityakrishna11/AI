@@ -4,204 +4,214 @@
   document.body.prepend(canvas);
   const ctx = canvas.getContext("2d");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let width, height, particles, stars;
+  let width, height, snow;
 
   function resize() {
     width = canvas.width = innerWidth;
     height = canvas.height = innerHeight;
-    particles = Array.from({ length: Math.min(220, Math.floor(width / 7)) }, () => ({
+    snow = Array.from({ length: Math.min(260, Math.floor(width / 5)) }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      radius: 1 + Math.random() * 2.8,
-      dx: (Math.random() - 0.5) * 0.45,
-      dy: 0.35 + Math.random() * 1.1,
-      alpha: 0.55 + Math.random() * 0.45
-    }));
-    stars = Array.from({ length: Math.min(70, Math.floor(width / 20)) }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height * 0.72,
-      radius: 0.5 + Math.random() * 1.2,
-      alpha: 0.25 + Math.random() * 0.55
+      radius: 1 + Math.random() * 3.2,
+      dx: (Math.random() - 0.5) * 0.5,
+      dy: 0.45 + Math.random() * 1.25,
+      alpha: 0.48 + Math.random() * 0.5
     }));
   }
 
-  function drawMoon() {
-    const moonX = width * 0.78;
-    const moonY = height * 0.16;
-    const moonRadius = Math.min(46, Math.max(28, width * 0.035));
-
-    const glow = ctx.createRadialGradient(moonX, moonY, moonRadius * 0.25, moonX, moonY, moonRadius * 2.6);
-    glow.addColorStop(0, "rgba(255, 248, 215, 0.28)");
-    glow.addColorStop(1, "rgba(255, 248, 215, 0)");
-    ctx.fillStyle = glow;
+  function cloud(x, y, scale) {
+    ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
     ctx.beginPath();
-    ctx.arc(moonX, moonY, moonRadius * 2.6, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#fff9dc";
-    ctx.beginPath();
-    ctx.arc(moonX, moonY, moonRadius, 0, Math.PI * 2);
+    ctx.arc(x, y, 55 * scale, 0, Math.PI * 2);
+    ctx.arc(x + 58 * scale, y - 12 * scale, 72 * scale, 0, Math.PI * 2);
+    ctx.arc(x + 126 * scale, y + 3 * scale, 48 * scale, 0, Math.PI * 2);
+    ctx.arc(x + 172 * scale, y + 12 * scale, 38 * scale, 0, Math.PI * 2);
+    ctx.rect(x - 58 * scale, y, 230 * scale, 55 * scale);
     ctx.fill();
   }
 
-  function drawMountain(x, baseY, peakX, peakY, endX, color) {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(x, baseY);
-    ctx.lineTo(peakX, peakY);
-    ctx.lineTo(endX, baseY);
-    ctx.closePath();
-    ctx.fill();
+  function pine(x, y, scale, light = false) {
+    ctx.fillStyle = "#6f4d34";
+    ctx.fillRect(x - 3 * scale, y - 34 * scale, 6 * scale, 34 * scale);
+    ctx.fillStyle = light ? "#72bfc4" : "#3f9da3";
 
-    ctx.fillStyle = "rgba(225, 236, 242, 0.78)";
-    ctx.beginPath();
-    ctx.moveTo(peakX, peakY);
-    ctx.lineTo(peakX - (peakX - x) * 0.25, peakY + (baseY - peakY) * 0.32);
-    ctx.lineTo(peakX - (peakX - x) * 0.08, peakY + (baseY - peakY) * 0.22);
-    ctx.lineTo(peakX + (endX - peakX) * 0.14, peakY + (baseY - peakY) * 0.28);
-    ctx.lineTo(endX, baseY);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  function drawPine(x, baseY, size) {
-    ctx.fillStyle = "#3f3028";
-    ctx.fillRect(x - size * 0.06, baseY - size * 0.42, size * 0.12, size * 0.42);
-
-    ctx.fillStyle = "#1b4d3f";
-    for (let level = 0; level < 3; level++) {
-      const levelY = baseY - size + level * size * 0.24;
-      const levelWidth = size * (0.24 + level * 0.09);
+    for (let i = 0; i < 4; i++) {
+      const top = y - (78 - i * 18) * scale;
+      const widthBottom = (26 + i * 8) * scale;
       ctx.beginPath();
-      ctx.moveTo(x, levelY);
-      ctx.lineTo(x - levelWidth, levelY + size * 0.34);
-      ctx.lineTo(x + levelWidth, levelY + size * 0.34);
+      ctx.moveTo(x, top);
+      ctx.lineTo(x - widthBottom, top + 38 * scale);
+      ctx.lineTo(x + widthBottom, top + 38 * scale);
       ctx.closePath();
       ctx.fill();
-
-      ctx.fillStyle = "rgba(225, 239, 238, 0.82)";
-      ctx.beginPath();
-      ctx.moveTo(x, levelY);
-      ctx.lineTo(x - levelWidth * 0.55, levelY + size * 0.09);
-      ctx.lineTo(x - levelWidth * 0.18, levelY + size * 0.12);
-      ctx.lineTo(x, levelY + size * 0.03);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#1b4d3f";
     }
+
+    ctx.strokeStyle = "rgba(255,255,255,0.82)";
+    ctx.lineWidth = 2 * scale;
+    ctx.beginPath();
+    ctx.moveTo(x - 18 * scale, y - 78 * scale);
+    ctx.lineTo(x + 2 * scale, y - 73 * scale);
+    ctx.moveTo(x - 22 * scale, y - 57 * scale);
+    ctx.lineTo(x + 18 * scale, y - 49 * scale);
+    ctx.moveTo(x - 28 * scale, y - 38 * scale);
+    ctx.lineTo(x + 24 * scale, y - 30 * scale);
+    ctx.stroke();
   }
 
-  function draw() {
-    const gradient = ctx.createLinearGradient(0, 0, width, height);
-    if (document.body.classList.contains("carry-stories-theme")) {
-      gradient.addColorStop(0, "#24182f");
-      gradient.addColorStop(0.55, "#4b2d4b");
-      gradient.addColorStop(1, "#1d3440");
-    } else {
-      gradient.addColorStop(0, "#07182a");
-      gradient.addColorStop(0.55, "#102c46");
-      gradient.addColorStop(1, "#061722");
-    }
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, width, height);
-
-    for (const star of stars) {
-      ctx.fillStyle = `rgba(255, 255, 255, ${star.alpha})`;
-      ctx.beginPath();
-      ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    if (!document.body.classList.contains("carry-stories-theme")) {
-      drawMoon();
-    }
-
-    drawMountain(-width * 0.12, height * 0.72, width * 0.13, height * 0.38, width * 0.38, "#1a3d55");
-    drawMountain(width * 0.22, height * 0.72, width * 0.52, height * 0.34, width * 0.78, "#224960");
-    drawMountain(width * 0.58, height * 0.72, width * 0.82, height * 0.42, width * 1.12, "#17384d");
-
-    const groundY = height - 24;
-    ctx.fillStyle = "rgba(8, 32, 43, 0.42)";
+  function cabin(x, y, scale) {
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(x - 24 * scale, y - 22 * scale, 48 * scale, 24 * scale);
+    ctx.fillStyle = "#fff6ed";
     ctx.beginPath();
-    ctx.moveTo(0, groundY - 42);
-    ctx.quadraticCurveTo(width * 0.22, groundY - 68, width * 0.44, groundY - 38);
-    ctx.quadraticCurveTo(width * 0.72, groundY - 70, width, groundY - 35);
-    ctx.lineTo(width, groundY);
-    ctx.lineTo(0, groundY);
+    ctx.moveTo(x - 31 * scale, y - 21 * scale);
+    ctx.lineTo(x, y - 42 * scale);
+    ctx.lineTo(x + 31 * scale, y - 21 * scale);
     ctx.closePath();
     ctx.fill();
+    ctx.fillStyle = "#7d332f";
+    ctx.beginPath();
+    ctx.moveTo(x - 26 * scale, y - 22 * scale);
+    ctx.lineTo(x, y - 40 * scale);
+    ctx.lineTo(x + 26 * scale, y - 22 * scale);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#f4b75f";
+    ctx.fillRect(x - 7 * scale, y - 14 * scale, 14 * scale, 14 * scale);
+  }
 
-    const pineCount = Math.max(5, Math.floor(width / 230));
-    for (let i = 0; i < pineCount; i++) {
-      const pineX = (i + 0.4) * width / pineCount;
-      const pineSize = Math.min(155, Math.max(95, width * 0.09)) * (0.82 + (i % 3) * 0.09);
-      drawPine(pineX, groundY - 8, pineSize);
-    }
+  function snowman() {
+    const scale = Math.min(1.25, Math.max(0.72, width / 1180));
+    const x = width - 190 * scale;
+    const y = height - 38 * scale;
 
-    for (const particle of particles) {
-      particle.x += particle.dx;
-      particle.y += particle.dy;
-      if (particle.y > height + 4) {
-        particle.y = -4;
-        particle.alpha = 0.55 + Math.random() * 0.45;
-      }
-      if (particle.x < -4) particle.x = width + 4;
-      if (particle.x > width + 4) particle.x = -4;
-
-      ctx.beginPath();
-      ctx.fillStyle = `rgba(255, 255, 255, ${particle.alpha})`;
-      ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.fillStyle = "rgba(235, 244, 250, 0.72)";
-    ctx.fillRect(0, height - 24, width, 24);
-
-    const snowmanScale = Math.min(1.05, Math.max(0.68, width / 1500));
-    const snowmanX = 92 * snowmanScale;
-    const snowmanY = height - 20 * snowmanScale;
     ctx.save();
-    ctx.translate(snowmanX, snowmanY);
-    ctx.scale(snowmanScale, snowmanScale);
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
 
-    ctx.fillStyle = "#f5f8fc";
+    ctx.fillStyle = "#fff";
     ctx.beginPath();
-    ctx.arc(0, -38, 24, 0, Math.PI * 2);
+    ctx.arc(0, -42, 70, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(0, -82, 18, 0, Math.PI * 2);
+    ctx.arc(0, -118, 48, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#2d2b31";
+    ctx.fillRect(-38, -180, 76, 12);
+    ctx.fillRect(-29, -222, 58, 48);
+
+    ctx.fillStyle = "#f5c3a4";
+    ctx.beginPath();
+    ctx.arc(0, -122, 35, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#263047";
+    ctx.beginPath();
+    ctx.arc(-12, -128, 4, 0, Math.PI * 2);
+    ctx.arc(12, -128, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#ef6c28";
+    ctx.beginPath();
+    ctx.moveTo(0, -116);
+    ctx.lineTo(42, -106);
+    ctx.lineTo(0, -105);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "#253343";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(-38, -92);
+    ctx.quadraticCurveTo(-68, -62, -92, -48);
+    ctx.moveTo(38, -92);
+    ctx.quadraticCurveTo(68, -62, 96, -48);
+    ctx.stroke();
+
+    ctx.fillStyle = "#7d1e25";
+    ctx.beginPath();
+    ctx.moveTo(-42, -80);
+    ctx.lineTo(42, -80);
+    ctx.lineTo(32, -58);
+    ctx.lineTo(-32, -58);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#263047";
+    ctx.beginPath();
+    ctx.arc(-12, -62, 4, 0, Math.PI * 2);
+    ctx.arc(0, -55, 4, 0, Math.PI * 2);
+    ctx.arc(12, -62, 4, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#c92632";
-    ctx.fillRect(-23, -112, 46, 7);
-    ctx.fillRect(-16, -137, 32, 25);
-    ctx.fillStyle = "#f8fafc";
-    ctx.fillRect(-18, -137, 36, 5);
-
-    ctx.fillStyle = "#172033";
     ctx.beginPath();
-    ctx.arc(-7, -86, 2.2, 0, Math.PI * 2);
-    ctx.arc(7, -86, 2.2, 0, Math.PI * 2);
+    ctx.ellipse(-96, -42, 20, 13, -0.2, 0, Math.PI * 2);
+    ctx.ellipse(96, -42, 20, 13, 0.2, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#f97316";
+    ctx.restore();
+  }
+
+  function draw() {
+    const sky = ctx.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, "#bfe8ef");
+    sky.addColorStop(0.62, "#dff5f7");
+    sky.addColorStop(1, "#eef9f8");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+
+    cloud(-80, height * 0.08, 0.9);
+    cloud(width * 0.18, height * 0.12, 1.15);
+    cloud(width * 0.62, height * 0.03, 1.25);
+
+    const snowbankY = height * 0.63;
+    ctx.fillStyle = "#eefafa";
     ctx.beginPath();
-    ctx.moveTo(0, -78);
-    ctx.lineTo(18, -72);
-    ctx.lineTo(0, -69);
+    ctx.moveTo(0, snowbankY);
+    ctx.quadraticCurveTo(width * 0.22, height * 0.48, width * 0.43, height * 0.67);
+    ctx.quadraticCurveTo(width * 0.7, height * 0.52, width, height * 0.64);
+    ctx.lineTo(width, height);
+    ctx.lineTo(0, height);
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = "#5d4037";
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(-18, -55);
-    ctx.lineTo(-48, -70);
-    ctx.moveTo(18, -55);
-    ctx.lineTo(48, -72);
-    ctx.stroke();
+    cabin(width * 0.09, height * 0.67, Math.max(0.7, width / 1800));
+    cabin(width * 0.21, height * 0.69, Math.max(0.7, width / 2000));
+    cabin(width * 0.88, height * 0.72, Math.max(0.7, width / 1900));
 
-    ctx.restore();
+    const pinePositions = [0.12, 0.31, 0.39, 0.58, 0.68, 0.78, 0.82];
+    pinePositions.forEach((position, index) => {
+      pine(width * position, height * (0.68 + (index % 2) * 0.06),
+        Math.max(0.55, width / 1300) * (0.72 + (index % 3) * 0.12), index % 2 === 0);
+    });
+
+    ctx.fillStyle = "#f9ffff";
+    ctx.beginPath();
+    ctx.moveTo(0, height * 0.76);
+    ctx.quadraticCurveTo(width * 0.22, height * 0.7, width * 0.46, height * 0.76);
+    ctx.quadraticCurveTo(width * 0.72, height * 0.67, width, height * 0.74);
+    ctx.lineTo(width, height);
+    ctx.lineTo(0, height);
+    ctx.closePath();
+    ctx.fill();
+
+    snowman();
+
+    for (const flake of snow) {
+      flake.x += flake.dx;
+      flake.y += flake.dy;
+      if (flake.y > height + 5) {
+        flake.y = -5;
+        flake.x = Math.random() * width;
+      }
+      if (flake.x < -5) flake.x = width + 5;
+      if (flake.x > width + 5) flake.x = -5;
+      ctx.fillStyle = `rgba(255, 255, 255, ${flake.alpha})`;
+      ctx.beginPath();
+      ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     if (!reducedMotion) requestAnimationFrame(draw);
   }
