@@ -37,6 +37,52 @@ if (themeToggle) {
     };
 }
 
+const welcomeMessages = {
+    en: "Hello, I am ABSOLUTE AI, your personal voice assistant. I am ready to help you.",
+    ml: "നമസ്കാരം, ഞാൻ ABSOLUTE AI ആണ്, നിങ്ങളുടെ വ്യക്തിപരമായ വോയ്സ് അസിസ്റ്റന്റ്. ഞാൻ സഹായിക്കാൻ തയ്യാറാണ്.",
+    hi: "नमस्ते, मैं ABSOLUTE AI हूँ, आपका व्यक्तिगत वॉयस असिस्टेंट। मैं आपकी मदद के लिए तैयार हूँ।",
+    ta: "வணக்கம், நான் ABSOLUTE AI, உங்கள் தனிப்பட்ட குரல் உதவியாளர். உங்களுக்கு உதவ நான் தயார்.",
+    te: "నమస్కారం, నేను ABSOLUTE AI, మీ వ్యక్తిగత వాయిస్ అసిస్టెంట్. నేను సహాయం చేయడానికి సిద్ధంగా ఉన్నాను.",
+    kn: "ನಮಸ್ಕಾರ, ನಾನು ABSOLUTE AI, ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಧ್ವನಿ ಸಹಾಯಕ. ನಾನು ಸಹಾಯ ಮಾಡಲು ಸಿದ್ಧನಿದ್ದೇನೆ."
+};
+
+function introduceAssistant() {
+    const language = languageSelect?.value || "en";
+    const welcome = welcomeMessages[language] || welcomeMessages.en;
+    if ($("chat-messages").children.length === 0) {
+        addChatBubble("ai", welcome);
+    } else {
+        const aiBubble = $("chat-messages").querySelector(".ai-bubble p");
+        if (aiBubble && aiBubble.textContent === "Ready.") {
+            aiBubble.textContent = welcome;
+        }
+    }
+
+    window.addEventListener("load", () => {
+        const startWelcome = () => introduceAssistant();
+        if (typeof speechSynthesis !== "undefined") {
+            if (speechSynthesis.getVoices().length) {
+                startWelcome();
+            } else {
+                speechSynthesis.onvoiceschanged = startWelcome;
+                window.setTimeout(startWelcome, 1200);
+            }
+        } else {
+            startWelcome();
+        }
+    });
+
+    const hasWelcomed = sessionStorage.getItem("absolute-ai-welcomed");
+    if (!hasWelcomed) {
+        sessionStorage.setItem("absolute-ai-welcomed", "yes");
+        window.setTimeout(() => {
+            if (typeof speechSynthesis !== "undefined") {
+                speakSentence(welcome);
+            }
+        }, 700);
+    }
+}
+
 function updateClock() {
     if (!countrySelect) return;
     const [timeZone] = countrySelect.value.split("|");
