@@ -66,8 +66,11 @@ HERE = Path(__file__).resolve().parent
 load_dotenv(HERE / ".env")
 
 API_KEY = os.getenv("GEMINI_API_KEY")
-DEFAULT_MODEL = "gemini-2.5-flash-lite"
-MODELS = [DEFAULT_MODEL]
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
+configured_model = os.getenv("GEMINI_MODEL", DEFAULT_MODEL)
+if configured_model in {"gemini-2.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"}:
+    configured_model = DEFAULT_MODEL
+MODELS = [configured_model]
 SYSTEM = (
     "You are 'ABSOLUTE AI', a warm and helpful personal assistant. "
     "Always respond in English, concisely and conversationally, without markdown."
