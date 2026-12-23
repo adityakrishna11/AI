@@ -250,6 +250,66 @@ header {
     min-height: 100%;
 }
 
+.text-composer {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 0.42rem;
+    border: 1px solid rgba(205, 225, 255, 0.14);
+    border-radius: 999px;
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.018)),
+        rgba(8, 24, 39, 0.62);
+    box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(14px) saturate(130%);
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+}
+
+.text-composer input {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.86rem;
+    padding: 0 0.35rem 0 0.75rem;
+}
+
+.text-composer input::placeholder {
+    color: rgba(235, 244, 255, 0.48);
+}
+
+.text-composer button {
+    display: grid;
+    place-items: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #cf3a46, #9f2634);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(175, 40, 49, 0.25);
+}
+
+.text-composer button:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+}
+
+.text-composer button svg {
+    width: 17px;
+    height: 17px;
+    fill: currentColor;
+}
+
 .chat-bubble {
     max-width: 82%;
     padding: 0.75rem 0.9rem;

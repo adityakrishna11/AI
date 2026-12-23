@@ -181,6 +181,73 @@ async function toggleMic() {
 
 $("mic-toggle").onclick = toggleMic;
 $("orb-trigger").onclick = toggleMic;
+async function sendTextMessage(message) {
+    const text = message.trim();
+    if (!text || busy) return;
+    busy = true;
+    speechSynthesis.cancel();
+    addChatBubble("user", text);
+    userText.innerText = text;
+    const typingBubble = addTypingBubble();
+    const language = languageSelect?.value || "en";
+    const sendButton = $("text-send");
+    sendButton.disabled = true;
+
+    try {
+        const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                message: text,
+                language,
+                image: selectedImage,
+                image_mime: selectedImageMime,
+            }),
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let reply = "";
+        let speechBuffer = "";
+        let replyBubble = null;
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            const part = decoder.decode(value, { stream: true });
+            reply += part;
+            speechBuffer += part;
+            if (!replyBubble) {
+                typingBubble.remove();
+                replyBubble = addChatBubble("ai", "");
+            }
+            replyBubble.querySelector("p").textContent = reply;
+            $("chat-messages").parentElement.scrollTop = $("chat-messages").parentElement.scrollHeight;
+            const sentence = speechBuffer.match(/^[\s\S]*[.!?](?=\s)/);
+            if (sentence) {
+                speakSentence(sentence[0].trim());
+                speechBuffer = speechBuffer.slice(sentence[0].length);
+            }
+        }
+        speechBuffer += decoder.decode();
+        if (speechBuffer.trim()) speakSentence(speechBuffer.trim());
+    } catch (error) {
+        typingBubble.remove();
+        addChatBubble("ai", "Error: " + error.message);
+    } finally {
+        busy = false;
+        sendButton.disabled = false;
+    }
+}
+
+$("text-composer").onsubmit = (event) => {
+    event.preventDefault();
+    const input = $("text-input");
+    const message = input.value;
+    if (!message.trim()) return;
+    input.value = "";
+    sendTextMessage(message);
+};
 $("image-btn").onclick = () => $("image-input").click();
 $("image-input").onchange = async (event) => {
     const file = event.target.files?.[0];
