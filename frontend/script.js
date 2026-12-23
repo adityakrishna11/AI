@@ -134,51 +134,6 @@ async function answer(audio) {
     busy = false;
 }
 
-async function sendSuggestion(prompt) {
-    busy = true;
-    const language = languageSelect?.value || "en";
-    const typingBubble = addTypingBubble();
-    try {
-        const response = await fetch("/api/chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                message: prompt,
-                language,
-                image: selectedImage,
-                image_mime: selectedImageMime,
-            }),
-        });
-        if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let reply = "";
-        let speechBuffer = "";
-        let replyBubble = null;
-        while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            const part = decoder.decode(value, { stream: true });
-            reply += part;
-            speechBuffer += part;
-            if (!replyBubble) {
-                typingBubble.remove();
-                replyBubble = addChatBubble("ai", "");
-            }
-            replyBubble.querySelector("p").textContent = reply;
-            $("chat-messages").parentElement.scrollTop = $("chat-messages").parentElement.scrollHeight;
-        }
-        speechBuffer += decoder.decode();
-        if (speechBuffer.trim()) speakSentence(speechBuffer.trim());
-    } catch (error) {
-        typingBubble.remove();
-        addChatBubble("ai", "Error: " + error.message);
-    } finally {
-        busy = false;
-    }
-}
-
 function speakSentence(text) {
     if (!text) return;
     const speech = new SpeechSynthesisUtterance(text);
@@ -226,22 +181,6 @@ async function toggleMic() {
 
 $("mic-toggle").onclick = toggleMic;
 $("orb-trigger").onclick = toggleMic;
-document.querySelectorAll(".suggestion-chip").forEach((chip) => {
-    chip.onclick = () => {
-        if (busy) return;
-        const prompt = chip.dataset.prompt || chip.textContent;
-        if (prompt === "Describe the selected image") {
-            if (selectedImage) describeSelectedImage();
-            else {
-                aiText.innerText = "Please add an image first.";
-                addChatBubble("ai", "Please add an image first.");
-            }
-            return;
-        }
-        addChatBubble("user", prompt);
-        sendSuggestion(prompt);
-    };
-});
 $("image-btn").onclick = () => $("image-input").click();
 $("image-input").onchange = async (event) => {
     const file = event.target.files?.[0];
