@@ -448,6 +448,34 @@ async function describeSelectedImage() {
 let giftClicks = 0;
 const giftClicker = $("gift-clicker");
 const giftLove = $("gift-love");
+let clickAudioContext;
+
+function playGiftClickSound() {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    clickAudioContext ||= new AudioContext();
+    const oscillator = clickAudioContext.createOscillator();
+    const gain = clickAudioContext.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(520, clickAudioContext.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(
+        760,
+        clickAudioContext.currentTime + 0.055
+    );
+    gain.gain.setValueAtTime(0.0001, clickAudioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+        0.07,
+        clickAudioContext.currentTime + 0.008
+    );
+    gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        clickAudioContext.currentTime + 0.09
+    );
+    oscillator.connect(gain);
+    gain.connect(clickAudioContext.destination);
+    oscillator.start();
+    oscillator.stop(clickAudioContext.currentTime + 0.1);
+}
 
 function moveGift() {
     if (!giftClicker) return;
@@ -485,6 +513,7 @@ function burstLove() {
 
 if (giftClicker) {
     giftClicker.onclick = () => {
+        playGiftClickSound();
         giftClicks += 1;
         giftClicker.animate(
             [
@@ -498,7 +527,7 @@ if (giftClicker) {
             giftLove.hidden = false;
             burstLove();
             const loveSpeech = new SpeechSynthesisUtterance(
-                "I love you too. Thank you for finding this little surprise."
+                "I love you."
             );
             loveSpeech.lang = languageSelect?.value === "ml"
                 ? "ml-IN"
