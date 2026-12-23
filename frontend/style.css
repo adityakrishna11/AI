@@ -352,9 +352,7 @@ header {
 }
 
 .add-image-btn {
-    position: absolute;
-    right: 18%;
-    bottom: 10%;
+    position: relative;
     z-index: 40;
     width: 48px;
     height: 48px;
