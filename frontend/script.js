@@ -497,7 +497,17 @@ if (giftClicker) {
         if (giftClicks >= 6) {
             giftLove.hidden = false;
             burstLove();
-            speakSentence("Love you.");
+            const loveSpeech = new SpeechSynthesisUtterance(
+                "I love you too. Thank you for finding this little surprise."
+            );
+            loveSpeech.lang = languageSelect?.value === "ml"
+                ? "ml-IN"
+                : `${languageSelect?.value || "en"}-IN`;
+            loveSpeech.pitch = 1.08;
+            loveSpeech.rate = 0.88;
+            loveSpeech.volume = 1;
+            speechSynthesis.cancel();
+            speechSynthesis.speak(loveSpeech);
             giftClicks = 0;
             giftClicker.style.left = "18px";
             giftClicker.style.top = "auto";
