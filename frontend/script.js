@@ -11,15 +11,6 @@ const aiText = $("ai-response-text");
 let recorder;
 let busy = false;
 
-const carryThemeButton = $("carry-theme-btn");
-const savedTheme = localStorage.getItem("absolute-ai-theme");
-if (savedTheme === "carry") {
-    document.body.classList.add("carry-stories-theme");
-}
-if (carryThemeButton) {
-    carryThemeButton.setAttribute("aria-pressed", String(document.body.classList.contains("carry-stories-theme")));
-}
-
 userText.innerText = "Click Voice Command and speak.";
 aiText.innerText = "Ready.";
 
@@ -126,14 +117,6 @@ async function toggleMic() {
 
 $("mic-toggle").onclick = toggleMic;
 $("orb-trigger").onclick = toggleMic;
-if (carryThemeButton) {
-    carryThemeButton.onclick = () => {
-        const enabled = document.body.classList.toggle("carry-stories-theme");
-        carryThemeButton.setAttribute("aria-pressed", String(enabled));
-        localStorage.setItem("absolute-ai-theme", enabled ? "carry" : "christmas");
-        aiText.innerText = enabled ? "Carry Stories theme enabled." : "Christmas theme enabled.";
-    };
-}
 $("clear-btn").onclick = async () => {
     speechSynthesis.cancel();
     try {
