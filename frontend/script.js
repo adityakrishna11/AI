@@ -1,4 +1,6 @@
-if (["127.0.0.1", "localhost"].includes(location.hostname) && location.port !== "8001") {
+if (location.protocol === "file:") {
+    location.replace("http://127.0.0.1:8001/");
+} else if (["127.0.0.1", "localhost"].includes(location.hostname) && location.port !== "8001") {
     location.replace("http://127.0.0.1:8001/");
 }
 
