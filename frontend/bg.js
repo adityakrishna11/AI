@@ -156,49 +156,33 @@
   }
 
   function draw() {
-    const sky = ctx.createLinearGradient(0, 0, 0, height);
-    sky.addColorStop(0, "#bfe8ef");
-    sky.addColorStop(0.62, "#dff5f7");
-    sky.addColorStop(1, "#eef9f8");
+    const sky = ctx.createLinearGradient(0, 0, width, height);
+    sky.addColorStop(0, "#274e64");
+    sky.addColorStop(0.55, "#355b70");
+    sky.addColorStop(1, "#1d4055");
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, height);
 
-    cloud(-80, height * 0.08, 0.9);
-    cloud(width * 0.18, height * 0.12, 1.15);
-    cloud(width * 0.62, height * 0.03, 1.25);
+    const glow = ctx.createRadialGradient(width * 0.5, height * 0.42, 20, width * 0.5, height * 0.42, width * 0.46);
+    glow.addColorStop(0, "rgba(60, 181, 204, 0.07)");
+    glow.addColorStop(1, "rgba(18, 48, 66, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
 
-    const snowbankY = height * 0.63;
-    ctx.fillStyle = "#eefafa";
-    ctx.beginPath();
-    ctx.moveTo(0, snowbankY);
-    ctx.quadraticCurveTo(width * 0.22, height * 0.48, width * 0.43, height * 0.67);
-    ctx.quadraticCurveTo(width * 0.7, height * 0.52, width, height * 0.64);
-    ctx.lineTo(width, height);
-    ctx.lineTo(0, height);
-    ctx.closePath();
-    ctx.fill();
-
-    cabin(width * 0.09, height * 0.67, Math.max(0.7, width / 1800));
-    cabin(width * 0.21, height * 0.69, Math.max(0.7, width / 2000));
-    cabin(width * 0.88, height * 0.72, Math.max(0.7, width / 1900));
-
-    const pinePositions = [0.12, 0.31, 0.39, 0.58, 0.68, 0.78, 0.82];
-    pinePositions.forEach((position, index) => {
-      pine(width * position, height * (0.68 + (index % 2) * 0.06),
-        Math.max(0.55, width / 1300) * (0.72 + (index % 3) * 0.12), index % 2 === 0);
-    });
-
-    ctx.fillStyle = "#f9ffff";
-    ctx.beginPath();
-    ctx.moveTo(0, height * 0.76);
-    ctx.quadraticCurveTo(width * 0.22, height * 0.7, width * 0.46, height * 0.76);
-    ctx.quadraticCurveTo(width * 0.72, height * 0.67, width, height * 0.74);
-    ctx.lineTo(width, height);
-    ctx.lineTo(0, height);
-    ctx.closePath();
-    ctx.fill();
-
-    snowman();
+    ctx.strokeStyle = "rgba(137, 195, 211, 0.025)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < width; x += 60) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+      ctx.stroke();
+    }
+    for (let y = 0; y < height; y += 60) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
 
     for (const flake of snow) {
       flake.x += flake.dx;
