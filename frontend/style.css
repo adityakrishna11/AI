@@ -476,3 +476,204 @@ body::after {
         animation: none !important;
     }
 }
+
+/* Premium interface */
+:root {
+    --primary: #72a8ff;
+    --secondary: #9d7cff;
+    --accent: #d48cff;
+    --card: rgba(13, 20, 38, 0.72);
+    --border: rgba(166, 192, 255, 0.14);
+    --text-dim: rgba(230, 238, 255, 0.68);
+}
+
+body {
+    background: transparent;
+    font-family: "Outfit", "Segoe UI", sans-serif;
+}
+
+body::before {
+    background:
+        radial-gradient(circle at 50% 44%, rgba(92, 139, 255, 0.14), transparent 24%),
+        radial-gradient(circle at 18% 20%, rgba(107, 92, 255, 0.09), transparent 28%),
+        radial-gradient(circle at 82% 76%, rgba(69, 176, 255, 0.07), transparent 26%);
+    filter: saturate(0.9);
+}
+
+body::after {
+    display: none;
+}
+
+.container {
+    height: min(88vh, 820px);
+    max-width: 1180px;
+    gap: 1.25rem 2rem;
+    padding: 1.75rem;
+    border: 1px solid rgba(166, 192, 255, 0.1);
+    border-radius: 28px;
+    background: linear-gradient(145deg, rgba(11, 17, 32, 0.82), rgba(8, 13, 27, 0.58));
+    box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(18px);
+}
+
+header {
+    padding: 0 0 1.1rem;
+    border-bottom-color: rgba(166, 192, 255, 0.1);
+}
+
+.logo-section h1 {
+    font-size: 1.55rem;
+    letter-spacing: 0.12em;
+    background: linear-gradient(120deg, #fff 8%, #9abfff 58%, #b7a2ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+.logo-section h1 span {
+    color: #86b8ff;
+    -webkit-text-fill-color: #86b8ff;
+}
+
+.logo-section p {
+    margin-top: 0.25rem;
+    letter-spacing: 0.22em;
+}
+
+.status-badge {
+    border: 1px solid rgba(126, 198, 255, 0.16);
+    background: rgba(89, 144, 214, 0.08);
+    color: #9ebeff;
+    letter-spacing: 0.12em;
+}
+
+.status-dot {
+    background: #77d8ff;
+    box-shadow: 0 0 12px #77d8ff;
+}
+
+.orb-wrapper {
+    --orb-size: 220px;
+    width: min(420px, 38vw);
+    height: min(420px, 38vw);
+}
+
+.orb-container {
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 1px rgba(180, 210, 255, 0.12),
+        0 28px 70px rgba(42, 92, 170, 0.24);
+}
+
+#actor-image {
+    border: 1px solid rgba(220, 236, 255, 0.16);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
+    filter: saturate(0.86) contrast(1.05);
+}
+
+.status-ring {
+    border-width: 1px;
+    border-top-color: rgba(126, 183, 255, 0.8);
+    border-bottom-color: rgba(168, 135, 255, 0.5);
+    inset: -18px;
+}
+
+.visualizer-ring {
+    border-color: rgba(141, 177, 255, 0.12);
+}
+
+.info-sidebar {
+    min-height: 470px;
+    border-radius: 20px;
+    background: linear-gradient(145deg, rgba(17, 27, 48, 0.86), rgba(11, 17, 33, 0.74));
+    box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.section-title {
+    color: rgba(209, 224, 255, 0.72);
+    letter-spacing: 0.16em;
+}
+
+.message-box {
+    padding: 1rem 1.1rem;
+    border: 1px solid rgba(166, 192, 255, 0.07);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.msg-label {
+    color: #91b9ff;
+}
+
+#user-input-text {
+    font-size: 1.05rem;
+}
+
+#ai-response-text {
+    color: rgba(235, 241, 255, 0.78);
+}
+
+.controls-bar {
+    border-top: 0;
+    padding-top: 0.25rem;
+}
+
+.btn {
+    min-height: 44px;
+    border-radius: 999px;
+    border-color: rgba(166, 192, 255, 0.12);
+    background: rgba(255, 255, 255, 0.045);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #77afff, #8b82ef);
+    color: #080d18;
+    box-shadow: 0 12px 35px rgba(91, 130, 221, 0.24);
+}
+
+.orb-container.listening {
+    animation: listening-orb 1.2s ease-in-out infinite;
+}
+
+@keyframes listening-orb {
+    50% {
+        transform: scale(1.045);
+        box-shadow: 0 0 60px rgba(112, 170, 255, 0.4);
+    }
+}
+
+#corner-text {
+    right: 18px;
+    bottom: 8px;
+    color: rgba(208, 220, 242, 0.48);
+    font-weight: 500;
+}
+
+@media (max-width: 900px) {
+    .container {
+        width: 100%;
+        height: auto;
+        min-height: 100vh;
+        border: 0;
+        border-radius: 0;
+        padding: 1.25rem;
+    }
+
+    .orb-wrapper {
+        width: 300px;
+        height: 300px;
+    }
+
+    .info-sidebar {
+        min-height: 280px;
+    }
+
+    #corner-text {
+        position: static;
+        grid-column: 1;
+        text-align: center;
+    }
+}

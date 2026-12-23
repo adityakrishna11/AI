@@ -96,10 +96,14 @@ async function toggleMic() {
     try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const chunks = [];
+        $("orb-trigger").classList.add("listening");
+        $("mic-toggle").classList.add("active");
         recorder = new MediaRecorder(stream);
         recorder.ondataavailable = (e) => chunks.push(e.data);
         recorder.onstop = () => {
             stream.getTracks().forEach((t) => t.stop());
+            $("orb-trigger").classList.remove("listening");
+            $("mic-toggle").classList.remove("active");
             $("btn-text").innerText = "Voice Command";
             answer(new Blob(chunks, { type: recorder.mimeType }));
         };
