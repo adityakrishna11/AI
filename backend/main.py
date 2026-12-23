@@ -1,4 +1,5 @@
 import os
+import base64
 from pathlib import Path
 
 try:
@@ -87,6 +88,8 @@ app = FastAPI(title="Voice Assistant API")
 class ChatRequest(BaseModel):
     message: str
     language: str = "en"
+    image: str | None = None
+    image_mime: str = "image/jpeg"
 
 
 def generate(contents, config=None):
@@ -110,16 +113,27 @@ def generate(contents, config=None):
     raise HTTPException(502, f"AI service error: {error}")
 
 
-def generate_stream(message, language="en"):
+def generate_stream(message, language="en", image=None, image_mime="image/jpeg"):
     """Stream the first successful Gemini response as plain text."""
     if not client:
         raise HTTPException(500, "GEMINI_API_KEY is missing from the .env file")
 
     for model in MODELS:
         try:
+            contents = [message]
+            if image:
+                try:
+                    image_bytes = base64.b64decode(image.split(",", 1)[-1])
+                    contents.append(types.Part.from_bytes(
+                        data=image_bytes,
+                        mime_type=image_mime,
+                    ))
+                except Exception as error:
+                    print(f"Image decoding error: {error}")
+
             for chunk in client.models.generate_content_stream(
                 model=model,
-                contents=message,
+                contents=contents,
                 config={
                     "system_instruction": (
                         "You are 'ABSOLUTE AI', a warm and helpful personal assistant. "
@@ -166,7 +180,12 @@ async def transcribe(request: Request):
 @app.post("/api/chat")
 def chat(request: ChatRequest):
     return StreamingResponse(
-        generate_stream(request.message, request.language),
+        generate_stream(
+            request.message,
+            request.language,
+            request.image,
+            request.image_mime,
+        ),
         media_type="text/plain",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )

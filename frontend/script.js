@@ -10,6 +10,8 @@ const userText = $("user-input-text");
 const aiText = $("ai-response-text");
 let recorder;
 let busy = false;
+let selectedImage = null;
+let selectedImageMime = "image/jpeg";
 const languageSelect = $("language-select");
 const savedLanguage = localStorage.getItem("absolute-ai-language") || "en";
 if (languageSelect) {
@@ -59,7 +61,12 @@ async function answer(audio) {
         const response = await fetch("/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message: text, language }),
+            body: JSON.stringify({
+                message: text,
+                language,
+                image: selectedImage,
+                image_mime: selectedImageMime,
+            }),
         });
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}: ${await response.text()}`);
@@ -139,10 +146,91 @@ async function toggleMic() {
 
 $("mic-toggle").onclick = toggleMic;
 $("orb-trigger").onclick = toggleMic;
+$("image-btn").onclick = () => $("image-input").click();
+$("image-input").onchange = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+        aiText.innerText = "Please select a valid image file.";
+        return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+        aiText.innerText = "Please select an image smaller than 8 MB.";
+        event.target.value = "";
+        return;
+    }
+
+    selectedImageMime = file.type;
+    selectedImage = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+
+    $("selected-image").src = selectedImage;
+    $("image-preview").hidden = false;
+    userText.innerText = "Image uploaded";
+    aiText.innerText = "Image ready. Ask a question or describe the image.";
+    describeSelectedImage();
+};
+$("remove-image").onclick = () => {
+    selectedImage = null;
+    selectedImageMime = "image/jpeg";
+    $("image-input").value = "";
+    $("image-preview").hidden = true;
+};
+async function describeSelectedImage() {
+    if (!selectedImage || busy) return;
+    busy = true;
+    aiText.innerText = "Analyzing image...";
+    const language = languageSelect?.value || "en";
+    try {
+        const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                message: "Describe this image clearly and in detail. Mention the main subject, important objects, colors, text, and any obvious context.",
+                language,
+                image: selectedImage,
+                image_mime: selectedImageMime,
+            }),
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let reply = "";
+        let speechBuffer = "";
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            const part = decoder.decode(value, { stream: true });
+            reply += part;
+            speechBuffer += part;
+            aiText.innerText = reply;
+            const sentence = speechBuffer.match(/^[\s\S]*[.!?](?=\s)/);
+            if (sentence) {
+                speakSentence(sentence[0].trim());
+                speechBuffer = speechBuffer.slice(sentence[0].length);
+            }
+        }
+        speechBuffer += decoder.decode();
+        if (speechBuffer.trim()) speakSentence(speechBuffer.trim());
+    } catch (error) {
+        aiText.innerText = "Error: " + error.message;
+    } finally {
+        busy = false;
+    }
+}
 $("clear-btn").onclick = async () => {
     speechSynthesis.cancel();
     try {
         await call("/history", { method: "DELETE" });
+        selectedImage = null;
+        selectedImageMime = "image/jpeg";
+        $("image-input").value = "";
+        $("image-preview").hidden = true;
         userText.innerText = "Click Voice Command and speak.";
         aiText.innerText = "Session reset.";
     } catch (e) {

@@ -709,6 +709,39 @@ header {
     box-shadow: 0 0 0 3px rgba(32, 214, 244, 0.10);
 }
 
+.image-preview {
+    position: relative;
+    margin-top: 0.8rem;
+    width: 100%;
+    max-height: 150px;
+    overflow: hidden;
+    border: 1px solid rgba(205, 225, 255, 0.14);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.image-preview img {
+    display: block;
+    width: 100%;
+    max-height: 150px;
+    object-fit: contain;
+}
+
+.image-preview button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 50%;
+    background: rgba(8, 18, 31, 0.78);
+    color: #fff;
+    font-size: 18px;
+    line-height: 20px;
+    cursor: pointer;
+}
+
 @media (max-width: 900px) {
     .container {
         width: 100%;
