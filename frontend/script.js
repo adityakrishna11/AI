@@ -37,6 +37,13 @@ if (themeToggle) {
     };
 }
 
+function currentLocationContext() {
+    const countrySelect = $("country-select");
+    const value = countrySelect?.value || "Asia/Kolkata|India";
+    const [timezone, country] = value.split("|");
+    return { country, timezone };
+}
+
 const welcomeMessages = {
     en: "Hello, I am ABSOLUTE AI, your personal voice assistant. I am ready to help you.",
     ml: "നമസ്കാരം, ഞാൻ ABSOLUTE AI ആണ്, നിങ്ങളുടെ വ്യക്തിപരമായ വോയ്സ് അസിസ്റ്റന്റ്. ഞാൻ സഹായിക്കാൻ തയ്യാറാണ്.",
@@ -192,6 +199,7 @@ async function answer(audio) {
                 language,
                 image: selectedImage,
                 image_mime: selectedImageMime,
+                ...currentLocationContext(),
             }),
         });
         if (!response.ok) {
@@ -314,6 +322,7 @@ async function sendTextMessage(message) {
                 language,
                 image: selectedImage,
                 image_mime: selectedImageMime,
+                ...currentLocationContext(),
             }),
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
@@ -360,6 +369,12 @@ $("text-composer").onsubmit = (event) => {
     input.value = "";
     sendTextMessage(message);
 };
+const briefButton = $("brief-btn");
+if (briefButton) {
+    briefButton.onclick = () => {
+        sendTextMessage("Give me today's biggest news and today’s stock-market highlights in 3 short bullets.");
+    };
+}
 $("image-btn").onclick = () => $("image-input").click();
 $("image-input").onchange = async (event) => {
     const file = event.target.files?.[0];
@@ -408,6 +423,7 @@ async function describeSelectedImage() {
                 language,
                 image: selectedImage,
                 image_mime: selectedImageMime,
+                ...currentLocationContext(),
             }),
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);

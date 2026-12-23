@@ -1,5 +1,10 @@
 import os
 import base64
+import re
+import time
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 try:
@@ -90,6 +95,81 @@ class ChatRequest(BaseModel):
     language: str = "en"
     image: str | None = None
     image_mime: str = "image/jpeg"
+    country: str = "India"
+    timezone: str = "Asia/Kolkata"
+
+
+NEWS_CACHE = {}
+NEWS_CACHE_SECONDS = 15 * 60
+
+
+def fetch_news_titles(query, limit=5):
+    cache_key = query.lower().strip()
+    cached = NEWS_CACHE.get(cache_key)
+    if cached and time.time() - cached[0] < NEWS_CACHE_SECONDS:
+        return cached[1]
+
+    params = urllib.parse.urlencode({
+        "q": f"{query} when:1d",
+        "hl": "en-IN",
+        "gl": "IN",
+        "ceid": "IN:en",
+    })
+    url = f"https://news.google.com/rss/search?{params}"
+    request = urllib.request.Request(
+        url,
+        headers={"User-Agent": "ABSOLUTE-AI/1.0"},
+    )
+    titles = []
+    try:
+        with urllib.request.urlopen(request, timeout=8) as response:
+            root = ET.fromstring(response.read())
+        for item in root.findall(".//item")[:limit]:
+            title = item.findtext("title")
+            source = item.findtext("source")
+            if title:
+                titles.append(f"{title} [{source}]" if source else title)
+    except Exception as error:
+        print(f"News RSS error: {error}")
+
+    NEWS_CACHE[cache_key] = (time.time(), titles)
+    return titles
+
+
+def build_live_news_context(message, country):
+    text = message.lower()
+    wants_brief = bool(re.search(
+        r"\b(news|headlines|today|happened|latest|breaking|update)\b",
+        text,
+    ))
+    wants_market = bool(re.search(
+        r"\b(stock|market|shares|sensex|nifty|nse|bse|investment|investing)\b",
+        text,
+    ))
+    if not wants_brief and not wants_market:
+        return None
+
+    sections = []
+    if wants_brief:
+        headlines = fetch_news_titles(f"{country} major news", 5)
+        if headlines:
+            sections.append("BIGGEST RECENT HEADLINES:\n- " + "\n- ".join(headlines))
+    if wants_market:
+        market_titles = fetch_news_titles("India stock market Sensex Nifty", 5)
+        if market_titles:
+            sections.append("STOCK-MARKET REPORTS:\n- " + "\n- ".join(market_titles))
+        sections.append(
+            "Market guidance: give neutral market-watch ideas only, mention risks, "
+            "and say this is not personal financial advice."
+        )
+    if not sections:
+        return None
+    return (
+        "Use only this live public RSS headline context when answering. "
+        "Summarize in at most 3 short bullets, clearly separate market updates, "
+        "and do not invent numbers or claim certainty.\n\n"
+        + "\n\n".join(sections)
+    )
 
 
 def generate(contents, config=None):
@@ -113,14 +193,19 @@ def generate(contents, config=None):
     raise HTTPException(502, f"AI service error: {error}")
 
 
-def generate_stream(message, language="en", image=None, image_mime="image/jpeg"):
+def generate_stream(message, language="en", image=None, image_mime="image/jpeg",
+                    country="India", timezone="Asia/Kolkata"):
     """Stream the first successful Gemini response as plain text."""
     if not client:
         raise HTTPException(500, "GEMINI_API_KEY is missing from the .env file")
 
     for model in MODELS:
         try:
-            contents = [message]
+            live_context = build_live_news_context(message, country)
+            prompt = message
+            if live_context:
+                prompt = f"{live_context}\n\nUser request: {message}"
+            contents = [prompt]
             if image:
                 try:
                     image_bytes = base64.b64decode(image.split(",", 1)[-1])
@@ -185,6 +270,8 @@ def chat(request: ChatRequest):
             request.language,
             request.image,
             request.image_mime,
+            request.country,
+            request.timezone,
         ),
         media_type="text/plain",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
