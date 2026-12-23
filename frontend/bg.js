@@ -21,9 +21,15 @@
 
   function draw() {
     const gradient = ctx.createLinearGradient(0, 0, width, height);
-    gradient.addColorStop(0, "#07182a");
-    gradient.addColorStop(0.55, "#102c46");
-    gradient.addColorStop(1, "#061722");
+    if (document.body.classList.contains("carry-stories-theme")) {
+      gradient.addColorStop(0, "#24182f");
+      gradient.addColorStop(0.55, "#4b2d4b");
+      gradient.addColorStop(1, "#1d3440");
+    } else {
+      gradient.addColorStop(0, "#07182a");
+      gradient.addColorStop(0.55, "#102c46");
+      gradient.addColorStop(1, "#061722");
+    }
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, width, height);
 
