@@ -6,6 +6,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from collections import defaultdict
 
 try:
     from importlib import import_module
@@ -34,7 +35,8 @@ except (ImportError, AttributeError):
         return loaded
 
 from fastapi import FastAPI, HTTPException, Request  # type: ignore
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, JSONResponse
+from starlette.middleware.base import BaseHTTPMiddleware
 try:
     from importlib import import_module
 
@@ -88,6 +90,62 @@ LANGUAGES = {
 
 client = genai.Client(api_key=API_KEY) if API_KEY else None
 app = FastAPI(title="Voice Assistant API")
+
+
+RATE_LIMIT_REQUESTS = int(os.getenv("RATE_LIMIT_REQUESTS", "30"))
+RATE_LIMIT_WINDOW_SECONDS = int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60"))
+MAX_BODY_BYTES = int(os.getenv("MAX_BODY_BYTES", "12_000_000"))
+RATE_LIMIT_STATE = defaultdict(list)
+
+
+class ServerProtectionMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        content_length = request.headers.get("content-length")
+        if content_length:
+            try:
+                if int(content_length) > MAX_BODY_BYTES:
+                    return JSONResponse(
+                        status_code=413,
+                        content={"detail": "Request body too large"},
+                    )
+            except ValueError:
+                pass
+
+        if request.url.path.startswith("/api/") or request.url.path in {
+            "/chat",
+            "/health",
+        }:
+            now = time.time()
+            forwarded = request.headers.get("x-forwarded-for", "")
+            client_ip = forwarded.split(",", 1)[0].strip()
+            client_ip = client_ip or request.client.host if request.client else "unknown"
+            timestamps = [
+                timestamp for timestamp in RATE_LIMIT_STATE[client_ip]
+                if now - timestamp < RATE_LIMIT_WINDOW_SECONDS
+            ]
+            if len(timestamps) >= RATE_LIMIT_REQUESTS:
+                return JSONResponse(
+                    status_code=429,
+                    content={"detail": "Too many requests. Please wait and try again."},
+                    headers={"Retry-After": str(RATE_LIMIT_WINDOW_SECONDS)},
+                )
+            timestamps.append(now)
+            RATE_LIMIT_STATE[client_ip] = timestamps
+
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = "camera=(self), microphone=(self), geolocation=()"
+        if request.url.path.startswith("/api/") or request.url.path in {
+            "/chat",
+            "/health",
+        }:
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+
+app.add_middleware(ServerProtectionMiddleware)
 
 
 class ChatRequest(BaseModel):
@@ -245,8 +303,12 @@ def health():
 @app.post("/api/transcribe")
 async def transcribe(request: Request):
     audio = await request.body()
+    if len(audio) > 8_000_000:
+        raise HTTPException(413, "Audio file too large")
     mime = request.headers.get("content-type", "audio/webm").split(";")[0]
     language = request.headers.get("x-language", "en")
+    if language not in LANGUAGES:
+        language = "en"
     language_name = LANGUAGES.get(language, "English")
     part = types.Part.from_bytes(data=audio, mime_type=mime)
     return {
@@ -264,6 +326,22 @@ async def transcribe(request: Request):
 @app.post("/chat")
 @app.post("/api/chat")
 def chat(request: ChatRequest):
+    message = request.message.strip()
+    if not message:
+        raise HTTPException(400, "Message cannot be empty")
+    if len(message) > 1000:
+        raise HTTPException(400, "Message is too long")
+    if request.language not in LANGUAGES:
+        request.language = "en"
+    if request.image_mime not in {
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/gif",
+    }:
+        raise HTTPException(400, "Unsupported image type")
+    if request.image and len(request.image) > 12_000_000:
+        raise HTTPException(413, "Image payload too large")
     return StreamingResponse(
         generate_stream(
             request.message,
