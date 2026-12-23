@@ -282,7 +282,8 @@ header {
 }
 
 .text-composer input::placeholder {
-    color: rgba(235, 244, 255, 0.48);
+    color: rgba(246, 250, 255, 0.82);
+    opacity: 1;
 }
 
 .text-composer button {
@@ -327,8 +328,8 @@ header {
 .bubble-label {
     display: block;
     margin-bottom: 0.35rem;
-    color: rgba(207, 224, 255, 0.58);
-    font-size: 0.62rem;
+    color: rgba(238, 246, 255, 0.92);
+    font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1260,7 +1261,7 @@ header {
 }
 
 .datetime-secondary time {
-    color: rgba(238, 246, 255, 0.66);
+    color: rgba(248, 251, 255, 0.92);
     font-size: 0.68rem;
     letter-spacing: 0.04em;
 }
