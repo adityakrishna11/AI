@@ -28,6 +28,7 @@ except (ImportError, AttributeError):
         return loaded
 
 from fastapi import FastAPI, HTTPException, Request  # type: ignore
+from fastapi.responses import StreamingResponse
 try:
     from importlib import import_module
 
@@ -66,9 +67,8 @@ load_dotenv(HERE / ".env")
 
 API_KEY = os.getenv("GEMINI_API_KEY")
 MODELS = list(dict.fromkeys([
-    os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
-    "gemini-3.6-flash",
-    "gemini-3.5-flash-lite",
+    os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+    "gemini-2.5-flash-lite",
 ]))
 SYSTEM = (
     "You are 'ABSOLUTE AI', a warm and helpful personal assistant. "
@@ -104,6 +104,29 @@ def generate(contents, config=None):
     raise HTTPException(502, f"AI service error: {error}")
 
 
+def generate_stream(message):
+    """Stream short text replies without waiting for the full answer."""
+    if not client:
+        yield "Sorry, the AI service is not configured."
+        return
+
+    error = "Empty reply"
+    for model in MODELS:
+        try:
+            for chunk in client.models.generate_content_stream(
+                model=model,
+                contents=message,
+                config={"system_instruction": SYSTEM, "max_output_tokens": 200},
+            ):
+                if getattr(chunk, "text", None):
+                    yield chunk.text
+            return
+        except Exception as e:
+            error = str(e)
+            print(f"Error with {model}: {error}")
+    yield "Sorry, something went wrong. Please try again."
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -120,8 +143,14 @@ async def transcribe(request: Request):
 @app.post("/chat")
 @app.post("/api/chat")
 def chat(request: ChatRequest):
-    reply = generate(request.message, {"system_instruction": SYSTEM})
-    return {"reply": reply, "response": reply}
+    return StreamingResponse(
+        generate_stream(request.message),
+        media_type="text/plain; charset=utf-8",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @app.delete("/api/history")

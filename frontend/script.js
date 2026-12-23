@@ -39,18 +39,48 @@ async function answer(audio) {
         if (!text) throw new Error("I did not hear anything.");
         userText.innerText = text;
         aiText.innerText = "Thinking...";
-        const { reply } = await call("/chat", {
+
+        const res = await fetch("/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ message: text }),
         });
-        aiText.innerText = reply;
-        const speech = new SpeechSynthesisUtterance(reply);
-        const voices = speechSynthesis.getVoices();
-        speech.voice = voices.find(v => v.name.includes("Zira")) || null;
-        speech.pitch = 1;
-        speech.rate = 1;
-        speechSynthesis.speak(speech);
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let reply = "";
+        let pending = "";
+
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+
+            const part = decoder.decode(value, { stream: true });
+            reply += part;
+            pending += part;
+            aiText.innerText = reply;
+
+            const match = pending.match(/[\s\S]*?[.!?](?:\s|$)/);
+            if (match) {
+                const spoken = match[0].trim();
+                if (spoken) {
+                    const utterance = new SpeechSynthesisUtterance(spoken);
+                    utterance.pitch = 1.6;
+                    utterance.rate = 1.1;
+                    speechSynthesis.speak(utterance);
+                }
+                pending = pending.slice(match[0].length);
+            }
+        }
+
+        pending += decoder.decode();
+        if (pending.trim()) {
+            const utterance = new SpeechSynthesisUtterance(pending.trim());
+            utterance.pitch = 1.6;
+            utterance.rate = 1.1;
+            speechSynthesis.speak(utterance);
+        }
     } catch (e) {
         aiText.innerText = "Error: " + e.message;
     }
