@@ -460,6 +460,35 @@ header {
     background: rgba(32, 96, 118, 0.92);
 }
 
+.add-image-btn::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 9px);
+    transform: translate(-50%, 4px);
+    width: max-content;
+    max-width: 140px;
+    padding: 0.38rem 0.58rem;
+    border: 1px solid rgba(205, 225, 255, 0.14);
+    border-radius: 8px;
+    background: rgba(8, 18, 31, 0.92);
+    color: #eefaff;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    font-size: 0.68rem;
+    line-height: 1;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+}
+
+.add-image-btn:hover::after,
+.add-image-btn:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
 /* Animated States */
 .pulse-on-voice #actor-image {
     animation: orb-pulse 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
@@ -795,6 +824,26 @@ header {
     display: none;
 }
 
+.status-badge {
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+}
+
+.status-badge .status-dot {
+    width: 10px;
+    height: 10px;
+    margin: 0;
+}
+
+.status-text {
+    display: none;
+}
+
 .header-actions {
     display: flex;
     align-items: center;
@@ -813,15 +862,23 @@ header {
 
 .language-picker select {
     min-height: 38px;
-    padding: 0.45rem 2rem 0.45rem 0.75rem;
-    border: 1px solid rgba(205, 225, 255, 0.16);
+    min-width: 116px;
+    padding: 0.45rem 1.8rem 0.45rem 0.75rem;
+    border: 1px solid rgba(205, 225, 255, 0.18);
     border-radius: 999px;
-    background: rgba(10, 29, 44, 0.78);
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.025)),
+        rgba(10, 29, 44, 0.72);
     color: #eefaff;
     font-family: inherit;
     font-size: 0.82rem;
     cursor: pointer;
     outline: none;
+    backdrop-filter: blur(14px) saturate(130%);
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.10);
 }
 
 .language-picker select:focus {
